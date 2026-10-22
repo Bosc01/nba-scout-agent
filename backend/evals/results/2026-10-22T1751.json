@@ -1,0 +1,113 @@
+{
+  "date": "2026-10-22 17:51",
+  "roster_verified_as_of": "2026-09-02",
+  "summary": {
+    "players": 8,
+    "wrong_player": 0,
+    "team_match": 8,
+    "team_mismatch": 0,
+    "team_missing": 0,
+    "refused": 0,
+    "errors": 0,
+    "mean_latency_s": 30.3,
+    "mean_completeness": 0.895
+  },
+  "rows": [
+    {
+      "name": "Jordan Pope",
+      "latency_s": 26.8,
+      "reported_name": "Jordan Pope",
+      "reported_team": "Texas Longhorns",
+      "season": "2025-26",
+      "confidence": 0.52,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Cameron Boozer",
+      "latency_s": 38.85,
+      "reported_name": "Cameron Boozer",
+      "reported_team": "Duke Blue Devils (College) / Memphis Grizzlies (NBA)",
+      "season": "2025-26",
+      "confidence": 0.82,
+      "completeness": 0.947,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Cayden Boozer",
+      "latency_s": 28.97,
+      "reported_name": "Cayden Boozer",
+      "reported_team": "Duke Blue Devils",
+      "season": "2025-26",
+      "confidence": 0.38,
+      "completeness": 0.684,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "AJ Dybantsa",
+      "latency_s": 28.91,
+      "reported_name": "AJ Dybantsa",
+      "reported_team": "BYU Cougars",
+      "season": "2025-26",
+      "confidence": 0.82,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Darryn Peterson",
+      "latency_s": 30.48,
+      "reported_name": "Darryn Peterson",
+      "reported_team": "Kansas (College) / Utah Jazz (NBA, drafted #2 overall 2026)",
+      "season": "2025-26",
+      "confidence": 0.82,
+      "completeness": 0.947,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Nate Ament",
+      "latency_s": 27.2,
+      "reported_name": "Nate Ament",
+      "reported_team": "Tennessee Volunteers",
+      "season": "2025-26",
+      "confidence": 0.78,
+      "completeness": 0.947,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Braden Smith",
+      "latency_s": 27.5,
+      "reported_name": "Braden Smith",
+      "reported_team": "Purdue Boilermakers",
+      "season": "2025-26",
+      "confidence": 0.62,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Xaivian Lee",
+      "latency_s": 33.63,
+      "reported_name": "Xaivian Lee",
+      "reported_team": "Florida Gators",
+      "season": "2025-26",
+      "confidence": 0.62,
+      "completeness": 0.947,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    }
+  ]
+}
