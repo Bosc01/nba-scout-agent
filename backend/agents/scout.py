@@ -5,6 +5,7 @@ import difflib
 import hashlib
 import json
 import os
+import re
 from collections import deque
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -31,6 +32,89 @@ REDIS_TTL_SECONDS = 86400  # 24 hours
 
 class EmptyReportError(RuntimeError):
     """The model produced no parseable report JSON (empty or truncated output)."""
+
+
+class DataRefusal(RuntimeError):
+    """The agent declined to report because its stats data is missing or stale."""
+
+    def __init__(self, player_name: str, reasons: list[str]) -> None:
+        self.reasons = reasons
+        super().__init__(
+            f"No report for {player_name}: not enough fresh data to trust one. "
+            + "; ".join(reasons)
+        )
+
+
+# Stats older than this are refused, and cached reports older than this are
+# regenerated. Matches the 24 hour Redis report TTL by default.
+MAX_DATA_AGE_HOURS = float(os.getenv("MAX_DATA_AGE_HOURS", "24"))
+
+_STATS_TOOLS = (
+    "get_player_stats", "get_college_stats", "get_espn_college_stats",
+    "get_euroleague_stats", "get_fiba_profile",
+)
+
+
+def season_is_current(season: str | None, as_of: datetime) -> bool | None:
+    """False when the season started before the previous calendar year.
+
+    None when there is no parseable season, which is unknown, not stale.
+    Loose on purpose: in October 2026 both 2025-26 and 2026-27 pass.
+    """
+    match = re.match(r"\s*(\d{4})", season or "")
+    if not match:
+        return None
+    return int(match.group(1)) >= as_of.year - 1
+
+
+def check_freshness(
+    source_fetches: list[dict[str, Any]],
+    report_season: str | None,
+    now: datetime,
+    max_age_hours: float,
+) -> tuple[list[str], str | None]:
+    """Return (refusal reasons, data_fetched_at). No reasons means fresh enough.
+
+    Passes when at least one stats source returned data that was fetched
+    within the limit, has a known fetch time, and is not from a stale season,
+    and the report itself does not describe a stale season. data_fetched_at
+    is the oldest fetch time among the sources that passed.
+    """
+    with_stats = [f for f in source_fetches if f.get("has_stats")]
+    if not with_stats:
+        tried = ", ".join(
+            f"{f['tool']} {f['status']}" for f in source_fetches if f["tool"] in _STATS_TOOLS
+        )
+        return [f"no stats source returned data (tried: {tried or 'none'})"], None
+
+    reasons: list[str] = []
+    passed: list[str] = []
+    for fetch in with_stats:
+        tool, fetched_at = fetch["tool"], fetch.get("fetched_at")
+        if not fetched_at:
+            reasons.append(f"{tool} data has no known fetch time")
+            continue
+        age_hours = (now - datetime.fromisoformat(fetched_at)).total_seconds() / 3600
+        if age_hours > max_age_hours:
+            reasons.append(f"{tool} data is {age_hours:.1f} hours old (limit {max_age_hours:g})")
+            continue
+        if season_is_current(fetch.get("season"), now) is False:
+            reasons.append(f"{tool} data is from the {fetch['season']} season")
+            continue
+        passed.append(fetched_at)
+    if not passed:
+        return reasons, None
+    if season_is_current(report_season, now) is False:
+        return [f"report describes the {report_season} season"], None
+    return [], min(passed)
+
+
+def _cache_is_fresh(report: dict[str, Any]) -> bool:
+    fetched_at = report.get("data_fetched_at")
+    if not fetched_at:
+        return False
+    age = datetime.now(UTC) - datetime.fromisoformat(fetched_at)
+    return age.total_seconds() / 3600 <= MAX_DATA_AGE_HOURS
 
 
 _MAX_TITLE_CHARS = 200
@@ -553,7 +637,10 @@ Rules:
             self.source_fetches.append(
                 {"tool": tool_name, "status": result.get("status", "error"),
                  "source_url": result.get("source_url"),
-                 "fetched_at": result["fetched_at"] if "fetched_at" in result else called_at}
+                 "fetched_at": result["fetched_at"] if "fetched_at" in result else called_at,
+                 "season": result.get("season"),
+                 "has_stats": tool_name in _STATS_TOOLS and result.get("status") == "ok"
+                 and any(result.get(k) is not None for k in ("pts", "reb", "ast", "fg_pct"))}
             )
         # Track scraper confidence for reports that actually carry stats, so the
         # final report's confidence can be capped by real tool evidence.
@@ -856,7 +943,10 @@ Rules:
         cache_key = player_name.lower()
         if team_context:
             cache_key = f"{cache_key}|{team_context.lower()}"
-        if cache_key in _report_cache:
+        # Every layer is checked for data age: a cached report is only as fresh
+        # as the stats behind it. Reports cached before data_fetched_at existed
+        # count as stale and are regenerated.
+        if cache_key in _report_cache and _cache_is_fresh(_report_cache[cache_key]):
             cached = dict(_report_cache[cache_key])
             cached["cached"] = True
             return cached
@@ -864,7 +954,7 @@ Rules:
         # Second layer: Redis with a 24h TTL (fast, survives deploys, stays fresh).
         redis_key = f"scout:{cache_key}"
         redis_report = await redis_cache.get_json(redis_key)
-        if redis_report:
+        if redis_report and _cache_is_fresh(redis_report):
             redis_report["cached"] = True
             _report_cache[cache_key] = redis_report  # warm the in-memory layer
             return redis_report
@@ -872,7 +962,7 @@ Rules:
         # Third layer: persistent Supabase cache (survives server restarts).
         player_key = cache_key.replace(" ", "_").replace("|", "__")
         persisted = await get_cached_report(player_key)
-        if persisted:
+        if persisted and _cache_is_fresh(persisted):
             persisted["cached"] = True
             _report_cache[cache_key] = persisted  # warm the in-memory layer
             await redis_cache.set_json(redis_key, persisted, REDIS_TTL_SECONDS)
@@ -930,6 +1020,21 @@ Rules:
                         "timestamp": datetime.now(UTC).isoformat(),
                     }
                 )
+
+        reasons, data_fetched_at = check_freshness(
+            self.source_fetches, report.get("season"), datetime.now(UTC), MAX_DATA_AGE_HOURS
+        )
+        if reasons:
+            validation_log.append(
+                {
+                    "player_name": player_name,
+                    "issues": reasons,
+                    "stage": "refused_stale_or_missing_data",
+                    "timestamp": datetime.now(UTC).isoformat(),
+                }
+            )
+            raise DataRefusal(player_name, reasons)
+        report["data_fetched_at"] = data_fetched_at
 
         log_report(
             report,

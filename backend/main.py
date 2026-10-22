@@ -14,7 +14,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, constr
 
 sys.path.insert(0, os.path.dirname(__file__))
-from agents.scout import ScoutAgent, validation_log
+from agents.scout import DataRefusal, ScoutAgent, validation_log
 from db import redis_cache
 from db.cache import get_cache_stats
 from db.history import get_recent_searches, record_search
@@ -126,7 +126,8 @@ def _track_report(client_ip: str, player_name: str, elapsed: float, report: dict
 # ── Uptime / request metrics ─────────────────────────────────────────────────
 SERVER_STARTED_AT = datetime.now(UTC)
 # Counts scouting work only (scout/compare); health checks and input errors excluded.
-request_metrics = {"total": 0, "success": 0, "failed": 0}
+# Refusals (stale or missing data) are the agent working as designed, not failures.
+request_metrics = {"total": 0, "success": 0, "failed": 0, "refused": 0}
 
 
 class ScoutRequest(BaseModel):
@@ -214,7 +215,8 @@ async def ping():
 @app.get("/metrics")
 async def metrics():
     total = request_metrics["total"]
-    uptime_pct = round(request_metrics["success"] / total * 100, 2) if total else 100.0
+    working = request_metrics["success"] + request_metrics["refused"]
+    uptime_pct = round(working / total * 100, 2) if total else 100.0
     now = datetime.now(UTC)
     return {
         "uptime_start": SERVER_STARTED_AT.isoformat(),
@@ -222,6 +224,7 @@ async def metrics():
         "total_requests": total,
         "successful_requests": request_metrics["success"],
         "failed_requests": request_metrics["failed"],
+        "refused_requests": request_metrics["refused"],
         "uptime_pct": uptime_pct,
         "validation_failures": len(validation_log),
     }
@@ -247,6 +250,9 @@ async def _run_scout_job(
         request_metrics["success"] += 1
         _track_report(client_ip, player_name, elapsed, report, "/scout")
         jobs[job_id] = {"status": "complete", "report": report}
+    except DataRefusal as e:
+        request_metrics["refused"] += 1
+        jobs[job_id] = {"status": "error", "detail": str(e)}
     except Exception as e:
         request_metrics["failed"] += 1
         jobs[job_id] = {"status": "error", "detail": str(e)}
@@ -316,6 +322,9 @@ async def _scout_stream_response(player_name: str, request: Request, team_contex
             request_metrics["success"] += 1
             _track_report(client_ip, player_name, elapsed, report, "/scout/stream")
             await queue.put({"type": "report", "report": report})
+        except DataRefusal as e:
+            request_metrics["refused"] += 1
+            await queue.put({"type": "error", "detail": str(e)})
         except Exception as e:
             request_metrics["failed"] += 1
             await queue.put({"type": "error", "detail": str(e)})
@@ -404,6 +413,9 @@ async def compare(req: CompareRequest, request: Request):
             "player_two": report_two,
             "response_time_seconds": elapsed,
         }
+    except DataRefusal as e:
+        request_metrics["refused"] += 1
+        raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         request_metrics["failed"] += 1
         raise HTTPException(status_code=500, detail=str(e))

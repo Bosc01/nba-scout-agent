@@ -32,7 +32,6 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import re
 import sqlite3
 import sys
 from datetime import UTC, datetime
@@ -40,6 +39,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from agents.scout import season_is_current  # noqa: E402
 from db.prediction_log import connect  # noqa: E402
 from evals.run_evals import EVALS_DIR, _name_ok, _team_verdict  # noqa: E402
 
@@ -68,18 +68,11 @@ def draft_tier(value: object) -> str | None:
     return text if text in _TIERS else None
 
 
-def season_current(season: str | None, logged_at: str) -> bool | None:
-    match = re.match(r"\s*(\d{4})", season or "")
-    if not match:
-        return None
-    return int(match.group(1)) >= datetime.fromisoformat(logged_at).year - 1
-
-
 def identity_verdict(row: sqlite3.Row, aliases: list[str]) -> tuple[str, str]:
     """Return (verdict, actual) with verdict in hit, miss, review, no_claim."""
     if not _name_ok(row["searched_name"], row["player_name"]):
         return "miss", f"wrong player: {row['player_name']}"
-    if season_current(row["season"], row["logged_at"]) is False:
+    if season_is_current(row["season"], datetime.fromisoformat(row["logged_at"])) is False:
         return "miss", f"stale season {row['season']}"
     team = _team_verdict(aliases, row["team"])
     if team == "missing":

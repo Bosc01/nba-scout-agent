@@ -3,6 +3,7 @@ source fetch times recorded honestly, and a failed write never loses the report.
 
 import json
 import sqlite3
+from datetime import UTC, datetime
 
 import pytest
 
@@ -53,7 +54,8 @@ async def test_fresh_report_logged_once_and_cache_hit_not_logged(log_path):
     agent = ScoutAgent()
     fetches = [{"tool": "get_college_stats", "status": "ok",
                 "source_url": "https://www.sports-reference.com/cbb/players/x-1.html",
-                "fetched_at": "2026-10-21T10:00:00+00:00"}]
+                "fetched_at": datetime.now(UTC).isoformat(), "season": "2025-26",
+                "has_stats": True}]
 
     async def fake_generate_once(player_name, **_kwargs):
         agent.source_fetches = list(fetches)
