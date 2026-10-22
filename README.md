@@ -111,6 +111,90 @@ GitHub Actions `Evals` workflow is manual-trigger only and needs the
 `ANTHROPIC_API_KEY` repository secret. The evals never touch the deployed
 service.
 
+## Measuring accuracy
+
+Every report is a prediction. The agent logs each one, refuses when its
+data cannot be trusted, and a calibration report checks whether stated
+confidence matches how often reports turn out right.
+
+### Prediction log
+
+Every freshly generated report writes one row to a SQLite file, by
+default `backend/data/predictions.db` (set `PREDICTION_LOG_PATH` to move
+it). Cache hits are not logged again. Each row holds the searched name,
+the claimed player, team, season and draft projection, the confidence,
+the model, a hash of the system prompt, the deployed commit, the fetch
+time of every source, and the full report JSON. On Railway, point
+`PREDICTION_LOG_PATH` at a mounted volume or the log resets on every
+deploy.
+
+To look at it directly:
+
+    sqlite3 backend/data/predictions.db "SELECT id, searched_name, team, season, confidence FROM predictions"
+
+### Refusing stale or missing data
+
+The agent refuses to produce a report, and says why, when no stats source
+returned data, when the stats were fetched more than `MAX_DATA_AGE_HOURS`
+ago (default 24) or at an unknown time, or when the stats or the report
+describe a season that started before last calendar year. One fresh
+source is enough. Cached reports older than the same limit are
+regenerated instead of served. Refusals show up as `refused_requests` in
+`/metrics`, separate from failures, and `/compare` returns HTTP 422 with
+the reason.
+
+### Scoring results
+
+Each report is scored on two claims:
+
+- **identity**: the right player, the right team, and a current season.
+- **draft**: the projected round tier against the actual draft.
+  "Too Early To Project" is an abstention and is never scored.
+
+From `backend/`:
+
+    python -m evals.resolve                       # identity, from evals/roster.json
+    python -m evals.resolve --template todo.csv   # export unresolved claims
+    python -m evals.resolve --csv todo.csv        # apply hand-entered results
+
+Identity is scored automatically for players on the eval roster. A team
+that matches no roster alias is listed for review instead of being marked
+a miss. Everything else goes through the CSV: fill in `actual` (a team,
+or a pick number 1 to 60, `undrafted`, or a tier) and the script computes
+hit or miss, or set `hit` to 1 or 0 yourself. One invalid row rejects the
+whole file. A claim with no result is unresolved, never a miss.
+
+### Calibration report
+
+    python -m evals.calibration
+
+For each claim type it prints, per confidence bucket, the number of
+claims, the actual hit rate, the mean stated confidence, and the gap
+between them, followed by the overall hit rate and the Brier score.
+
+**Sample output from fake data.** The numbers below come from running
+the command against a synthetic database of 80 made-up identity claims,
+generated to be overconfident by about 8 points. They describe no real
+player and say nothing about the agent's real accuracy.
+
+    gap = stated minus actual, in points; positive means overconfident
+
+    identity: 80 resolved claims
+      confidence  claims  hit rate   stated     gap
+      under 50        29     41.4%    37.2%    -4.2
+      50-59           14     42.9%    54.0%   +11.1  (too few to judge)
+      60-69           13     61.5%    64.8%    +3.3  (too few to judge)
+      70-79            9     77.8%    73.0%    -4.8  (too few to judge)
+      80+             15     73.3%    86.7%   +13.4  (too few to judge)
+      overall hit rate 55.0% (44 of 80)
+      Brier score 0.227 (lower is better; always predicting 55.0% would score 0.247)
+
+A positive gap means the agent claims more confidence than it earns. The
+Brier score is the mean squared distance between stated confidence and
+the outcome; a useful confidence number has to beat the score of always
+predicting the overall hit rate. Buckets with fewer than 20 claims are
+flagged because their hit rates are mostly noise.
+
 ## Tests
 
     cd backend && pip install -r requirements-dev.txt
