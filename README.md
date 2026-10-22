@@ -36,15 +36,19 @@ for persistence.
 
 The hardest failure for a scouting agent is reporting the wrong person: two
 players with similar names, or a twin. `backend/evals` runs the live agent
-against a ground-truth roster and writes a dated scorecard to `EVALS.md`. The
-first run, on 8 players including the Boozer twins:
+against a ground-truth roster and writes a dated scorecard to `EVALS.md`. Runs
+on 8 players including the Boozer twins:
 
-| Wrong player | Team matches | Flagged for review | Mean completeness | Mean latency |
-|---|---|---|---|---|
-| **0** | 7 of 8 | 1 | 0.855 | 35.6 s |
+| Run | Wrong player | Team matches | Flagged for review | Mean completeness | Mean latency |
+|---|---|---|---|---|---|
+| First (2026-09-02) | **0** | 7 of 8 | 1 | 0.855 | 35.6 s |
+| Latest (2026-10-22) | **0** | 8 of 8 | 0 | 0.895 | 30.3 s |
 
-The one flag was a team the roster did not expect, which is exactly what the
-review step is for: rosters go stale when players transfer or turn pro.
+The flag in the first run was a team the roster did not expect, which is
+exactly what the review step is for: rosters go stale when players transfer
+or turn pro. Before the latest run, a live check found the college scraper
+returning a different Cameron Boozer, from the 1994-95 season, as current
+data. The lookup now skips same-name players from past eras.
 
 The confidence score is deliberately conservative. A report that says "I am
 not sure about this" is more useful to a scout than one that sounds certain
@@ -198,8 +202,8 @@ flagged because their hit rates are mostly noise.
 ## Tests
 
     cd backend && pip install -r requirements-dev.txt
-    python -m pytest tests/ -q     # 43 tests
+    python -m pytest tests/ -q     # 78 tests
     ruff check .
 
-CI runs ruff, the 43 tests, and the frontend build on every push and pull
+CI runs ruff, the 78 tests, and the frontend build on every push and pull
 request.
