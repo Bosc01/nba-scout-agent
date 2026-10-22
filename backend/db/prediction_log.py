@@ -2,7 +2,8 @@
 
 The row is the prediction as it was made: what was asked, what the agent
 claimed, how confident it was, which model and prompt produced it, and how
-old each piece of source data was. Results are filled in later, never here.
+old each piece of source data was. Results are filled in later by
+evals/resolve.py, never here.
 """
 
 from __future__ import annotations
@@ -34,7 +35,18 @@ CREATE TABLE IF NOT EXISTS predictions (
     source_fetches_json TEXT NOT NULL,
     validation_issues_json TEXT NOT NULL,
     report_json TEXT NOT NULL
-)
+);
+
+-- One row per scored claim. No row means unresolved, never a miss.
+CREATE TABLE IF NOT EXISTS results (
+    prediction_id INTEGER NOT NULL REFERENCES predictions(id),
+    claim TEXT NOT NULL CHECK (claim IN ('identity', 'draft')),
+    actual TEXT,
+    hit INTEGER NOT NULL CHECK (hit IN (0, 1)),
+    result_source TEXT NOT NULL,
+    resolved_at TEXT NOT NULL,
+    PRIMARY KEY (prediction_id, claim)
+);
 """
 
 
@@ -47,7 +59,7 @@ def connect() -> sqlite3.Connection:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
-    conn.execute(_SCHEMA)
+    conn.executescript(_SCHEMA)
     return conn
 
 
