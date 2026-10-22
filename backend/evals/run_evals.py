@@ -35,7 +35,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from agents import scout as scout_mod  # noqa: E402
-from agents.scout import ScoutAgent  # noqa: E402
+from agents.scout import DataRefusal, ScoutAgent  # noqa: E402
 
 EVALS_DIR = Path(__file__).resolve().parent
 RESULTS_DIR = EVALS_DIR / "results"
@@ -117,6 +117,13 @@ async def _run_one(entry: dict) -> dict:
         row["wrong_player"] = not _name_ok(name, report.get("player_name"))
         row["team"] = _team_verdict(entry["team_aliases"], report.get("team"))
         row["error"] = None
+    except DataRefusal as exc:
+        # Declining on stale or missing data is the agent working as designed.
+        row["latency_s"] = round(time.perf_counter() - start, 2)
+        row["wrong_player"] = None
+        row["team"] = None
+        row["error"] = None
+        row["refused"] = str(exc)
     except Exception as exc:
         row["latency_s"] = round(time.perf_counter() - start, 2)
         row["wrong_player"] = None
@@ -138,15 +145,16 @@ def _write_scoreboard(all_runs: list[dict]) -> None:
         "",
         "## Run history",
         "",
-        "| Date (UTC) | Players | Wrong player | Team match / review / missing | Errors | Mean latency | Mean completeness |",
-        "|---|---|---|---|---|---|---|",
+        "| Date (UTC) | Players | Wrong player | Team match / review / missing | Refused | Errors | Mean latency | Mean completeness |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for run in all_runs:
         s = run["summary"]
         lines.append(
             f"| {run['date']} | {s['players']} | **{s['wrong_player']}** "
             f"| {s['team_match']} / {s['team_mismatch']} / {s['team_missing']} "
-            f"| {s['errors']} | {s['mean_latency_s']}s | {s['mean_completeness']} |"
+            f"| {s.get('refused', '--')} | {s['errors']} | {s['mean_latency_s']}s "
+            f"| {s['mean_completeness']} |"
         )
     lines += [
         "",
@@ -158,6 +166,9 @@ def _write_scoreboard(all_runs: list[dict]) -> None:
     for row in latest["rows"]:
         if row.get("error"):
             lines.append(f"| {row['name']} | ERROR: {row['error']} | | | | | {row['latency_s']}s |")
+            continue
+        if row.get("refused"):
+            lines.append(f"| {row['name']} | REFUSED: {row['refused']} | | | | | {row['latency_s']}s |")
             continue
         flag = " ⚠ WRONG PLAYER" if row["wrong_player"] else ""
         lines.append(
@@ -185,18 +196,19 @@ async def main() -> int:
     for i, entry in enumerate(players, start=1):
         row = await _run_one(entry)
         rows.append(row)
-        status = "ERROR" if row.get("error") else (
+        status = "ERROR" if row.get("error") else "REFUSED" if row.get("refused") else (
             "WRONG PLAYER" if row["wrong_player"] else f"ok/{row['team']}"
         )
         print(f"  [{i}/{len(players)}] {entry['name']:24s} {status:14s} {row['latency_s']}s")
 
-    scored = [r for r in rows if not r.get("error")]
+    scored = [r for r in rows if not r.get("error") and not r.get("refused")]
     summary = {
         "players": len(rows),
         "wrong_player": sum(1 for r in scored if r["wrong_player"]),
         "team_match": sum(1 for r in scored if r["team"] == "match"),
         "team_mismatch": sum(1 for r in scored if r["team"] == "mismatch"),
         "team_missing": sum(1 for r in scored if r["team"] == "missing"),
+        "refused": sum(1 for r in rows if r.get("refused")),
         "errors": sum(1 for r in rows if r.get("error")),
         "mean_latency_s": round(statistics.mean(r["latency_s"] for r in rows), 1) if rows else 0,
         "mean_completeness": round(

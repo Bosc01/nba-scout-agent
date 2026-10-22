@@ -8,19 +8,20 @@ is flagged for human review (roster aliases can go stale after trades).
 
 ## Run history
 
-| Date (UTC) | Players | Wrong player | Team match / review / missing | Errors | Mean latency | Mean completeness |
-|---|---|---|---|---|---|---|
-| 2026-09-02 08:35 | 8 | **0** | 7 / 1 / 0 | 0 | 35.6s | 0.855 |
+| Date (UTC) | Players | Wrong player | Team match / review / missing | Refused | Errors | Mean latency | Mean completeness |
+|---|---|---|---|---|---|---|---|
+| 2026-09-02 08:35 | 8 | **0** | 7 / 1 / 0 | -- | 0 | 35.6s | 0.855 |
+| 2026-10-22 17:41 | 8 | **0** | 7 / 1 / 0 | 0 | 0 | 28.9s | 0.921 |
 
-## Latest run detail (2026-09-02 08:35)
+## Latest run detail (2026-10-22 17:41)
 
 | Player | Reported team | Season | Team check | Confidence | Completeness | Latency |
 |---|---|---|---|---|---|---|
-| Jordan Pope | Oregon State | -- | match | 0.15 | 0.263 | 37.11s |
-| Cameron Boozer | Duke Blue Devils | 2025-26 | match | 0.62 | 0.842 | 70.87s |
-| Cayden Boozer | Duke Blue Devils | 2025-26 | match | 0.62 | 0.947 | 28.25s |
-| AJ Dybantsa | BYU | 2025-26 | match | 0.85 | 1.0 | 30.97s |
-| Darryn Peterson | Kansas Jayhawks | 2025-26 | match | 0.72 | 0.947 | 30.13s |
-| Nate Ament | Tennessee | 2025-26 | match | 0.72 | 1.0 | 29.69s |
-| Braden Smith | Indiana Pacers (Two-Way) / Noblesville Boom (G League) | 2025-26 | mismatch | 0.62 | 0.947 | 29.59s |
-| Xaivian Lee | Florida (most recent college); committed to Gonzaga for 2026-27 | 2025-26 | match | 0.52 | 0.895 | 28.14s |
+| Jordan Pope | Texas A&M | 2025-26 | match | 0.52 | 0.895 | 28.99s |
+| Cameron Boozer | Memphis Grizzlies | 2025-26 | mismatch | 0.72 | 0.737 | 32.97s |
+| Cayden Boozer | Duke | 2025-26 | match | 0.52 | 0.895 | 28.4s |
+| AJ Dybantsa | BYU Cougars | 2025-26 | match | 0.82 | 1.0 | 27.67s |
+| Darryn Peterson | Kansas (College) / Utah Jazz (NBA) | 2025-26 | match | 0.82 | 1.0 | 28.55s |
+| Nate Ament | Tennessee Volunteers | 2025-26 | match | 0.78 | 0.947 | 27.61s |
+| Braden Smith | Purdue Boilermakers | 2025-26 | match | 0.72 | 1.0 | 27.93s |
+| Xaivian Lee | Gonzaga (formerly Florida, Princeton) | 2025-26 | match | 0.52 | 0.895 | 29.38s |
