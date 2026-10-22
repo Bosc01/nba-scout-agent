@@ -5,7 +5,6 @@ import difflib
 import hashlib
 import json
 import os
-import re
 from collections import deque
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -18,7 +17,13 @@ from dotenv import load_dotenv
 from db import redis_cache
 from db.cache import get_cached_report, set_cached_report
 from db.prediction_log import log_report
-from tools.bbref import get_college_stats, get_espn_college_stats, get_player_stats, get_wingspan
+from tools.bbref import (
+    get_college_stats,
+    get_espn_college_stats,
+    get_player_stats,
+    get_wingspan,
+    season_is_current,
+)
 from tools.euroleague import get_euroleague_stats
 from tools.fiba import get_fiba_profile
 from tools.search import search
@@ -53,18 +58,6 @@ _STATS_TOOLS = (
     "get_player_stats", "get_college_stats", "get_espn_college_stats",
     "get_euroleague_stats", "get_fiba_profile",
 )
-
-
-def season_is_current(season: str | None, as_of: datetime) -> bool | None:
-    """False when the season started before the previous calendar year.
-
-    None when there is no parseable season, which is unknown, not stale.
-    Loose on purpose: in October 2026 both 2025-26 and 2026-27 pass.
-    """
-    match = re.match(r"\s*(\d{4})", season or "")
-    if not match:
-        return None
-    return int(match.group(1)) >= as_of.year - 1
 
 
 def check_freshness(

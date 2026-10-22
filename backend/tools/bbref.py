@@ -34,6 +34,18 @@ _HEADERS = {
 _TOTAL_ROW_TEAMS = {"TOT", "2TM", "3TM", "4TM", "5TM"}
 
 
+def season_is_current(season: str | None, as_of: datetime) -> bool | None:
+    """False when the season started before the previous calendar year.
+
+    None when there is no parseable season, which is unknown, not stale.
+    Loose on purpose: in October 2026 both 2025-26 and 2026-27 pass.
+    """
+    match = re.match(r"\s*(\d{4})", season or "")
+    if not match:
+        return None
+    return int(match.group(1)) >= as_of.year - 1
+
+
 def _empty_result() -> dict:
     return {
         "status": None,
@@ -523,7 +535,16 @@ async def get_college_stats(player_name: str) -> dict:
                 candidate_url, candidate_html, candidate_fetched_at = direct_hits[0]
                 candidate_soup = BeautifulSoup(candidate_html, "html.parser")
                 page_name = _extract_page_name(candidate_soup, "")
-                if page_name and _is_same_player(player_name, page_name):
+                # A matching name on an old-era page is a namesake, not the
+                # prospect (cameron-boozer-1 is a 1990s Troy player).
+                _, _, direct_season = _extract_stats_from_table(
+                    candidate_soup, ["players_per_game"]
+                )
+                if (
+                    page_name
+                    and _is_same_player(player_name, page_name)
+                    and season_is_current(direct_season, datetime.now(UTC)) is not False
+                ):
                     player_url, player_html = candidate_url, candidate_html
                     fetched_at = candidate_fetched_at
 
@@ -543,13 +564,20 @@ async def get_college_stats(player_name: str) -> dict:
                 player_html = body
 
                 if "/cbb/players/" not in final_url:
+                    # Same-name players are listed oldest first with a career
+                    # range like "(1991-1995)"; take the one that played last.
                     soup_search = BeautifulSoup(body, "html.parser")
-                    found_link = None
+                    found_link, found_year = None, -1
                     for a_tag in soup_search.find_all("a", href=True):
                         href = a_tag["href"]
                         if "/cbb/players/" in href and href.endswith(".html"):
-                            found_link = urljoin("https://www.sports-reference.com", href)
-                            break
+                            item = a_tag.find_parent("div", class_="search-item")
+                            years = re.search(r"\((?:\d{4}-)?(\d{4})\)",
+                                              item.get_text(" ") if item else "")
+                            year = int(years.group(1)) if years else 0
+                            if year > found_year:
+                                found_link = urljoin("https://www.sports-reference.com", href)
+                                found_year = year
                     if not found_link:
                         return _failure("not_found", level="college", http_status=200,
                                         error="no player link in search results")

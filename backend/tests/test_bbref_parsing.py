@@ -1,8 +1,11 @@
-"""Tests 1-4: table extraction against real saved HTML, the renamed-table
-parse-failure signal, the _to_int regression, and the ESPN table parser."""
+"""Tests 1-5: table extraction against real saved HTML, the renamed-table
+parse-failure signal, the _to_int regression, the ESPN table parser, and the
+old-era namesake slug regression."""
 
+import pytest
 from bs4 import BeautifulSoup
 
+from tools import bbref
 from tools.bbref import _extract_stats_from_table, _parse_espn_stats_tables, _to_int
 
 
@@ -68,3 +71,28 @@ def test_espn_table_parser_alignment_and_pct_conversion(load_fixture):
     assert stats["fg_pct"] == 0.468
     assert stats["three_pct"] == 0.372
     assert stats["ft_pct"] == 0.84
+
+
+@pytest.mark.asyncio
+async def test_old_era_namesake_is_skipped_on_slug_and_in_search(load_fixture, monkeypatch):
+    """cameron-boozer-1 is a 1994-95 Troy player with the same name as the
+    2025-26 Duke freshman (cameron-boozer-3). Neither the slug fast path nor
+    the search fallback may settle on the Troy page."""
+    troy_html = load_fixture("sr_cbb_cameron_boozer_troy.html")
+    search_html = load_fixture("sr_cbb_search_cameron_boozer.html")
+    requested = []
+
+    async def fake_sr_get(client, url):
+        requested.append(url)
+        if url.endswith("cameron-boozer-1.html"):
+            return 200, troy_html, url, "2026-10-22T00:00:00+00:00"
+        if "search.fcgi" in url:
+            return 200, search_html, url, "2026-10-22T00:00:00+00:00"
+        return 404, "", url, "2026-10-22T00:00:00+00:00"
+
+    monkeypatch.setattr(bbref, "_sr_get", fake_sr_get)
+    result = await bbref.get_college_stats("Cameron Boozer")
+
+    assert requested[-1] == "https://www.sports-reference.com/cbb/players/cameron-boozer-3.html"
+    assert result["status"] != "ok"
+    assert result["team"] != "Troy"
