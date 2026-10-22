@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import difflib
+import hashlib
 import json
 import os
 from collections import deque
@@ -15,6 +16,7 @@ from dotenv import load_dotenv
 
 from db import redis_cache
 from db.cache import get_cached_report, set_cached_report
+from db.prediction_log import log_report
 from tools.bbref import get_college_stats, get_espn_college_stats, get_player_stats, get_wingspan
 from tools.euroleague import get_euroleague_stats
 from tools.fiba import get_fiba_profile
@@ -125,6 +127,7 @@ class ScoutAgent:
         }
         self.tool_calls: list[dict[str, Any]] = []
         self._tool_stat_confidences: list[float] = []
+        self.source_fetches: list[dict[str, Any]] = []
 
     def _tools(self) -> list[dict[str, Any]]:
         return [
@@ -537,7 +540,21 @@ Rules:
         return report
 
     async def _run_tool(self, tool_name: str, tool_input: dict[str, Any]) -> dict[str, Any] | list[dict[str, Any]]:
+        called_at = datetime.now(UTC).isoformat()
         result = await self._run_tool_inner(tool_name=tool_name, tool_input=tool_input)
+        # A scraper that serves cached pages reports its own fetched_at (None
+        # when unknown); everything else fetched live, at call time.
+        if isinstance(result, list):
+            self.source_fetches.append(
+                {"tool": tool_name, "status": "ok" if result else "empty",
+                 "source_url": None, "fetched_at": called_at}
+            )
+        elif isinstance(result, dict):
+            self.source_fetches.append(
+                {"tool": tool_name, "status": result.get("status", "error"),
+                 "source_url": result.get("source_url"),
+                 "fetched_at": result["fetched_at"] if "fetched_at" in result else called_at}
+            )
         # Track scraper confidence for reports that actually carry stats, so the
         # final report's confidence can be capped by real tool evidence.
         if isinstance(result, dict) and isinstance(result.get("confidence"), (int, float)):
@@ -679,6 +696,7 @@ Rules:
         self.tool_call_counts = dict.fromkeys(self.tool_call_counts, 0)
         self.tool_calls = []
         self._tool_stat_confidences = []
+        self.source_fetches = []
 
         subject = f"{player_name} ({team_context})" if team_context else player_name
         prompt = (
@@ -881,6 +899,7 @@ Rules:
             )
             issues = self._validate_report(report, player_name, team_context)
 
+        remaining_issues = issues
         if issues:
             validation_log.append(
                 {
@@ -901,6 +920,7 @@ Rules:
                 team_context=team_context,
             )
             retry_issues = self._validate_report(report, player_name, team_context)
+            remaining_issues = retry_issues
             if retry_issues:
                 validation_log.append(
                     {
@@ -910,6 +930,16 @@ Rules:
                         "timestamp": datetime.now(UTC).isoformat(),
                     }
                 )
+
+        log_report(
+            report,
+            searched_name=player_name,
+            team_context=team_context,
+            model=self.MODEL,
+            prompt_version=PROMPT_VERSION,
+            source_fetches=self.source_fetches,
+            validation_issues=remaining_issues,
+        )
 
         # Never cache a report with no stats and no strengths: it is almost
         # certainly a failed run, and a 24h TTL would pin the failure.
@@ -925,3 +955,8 @@ Rules:
         await redis_cache.set_json(redis_key, report, REDIS_TTL_SECONDS)
         await set_cached_report(player_key, report)
         return report
+
+
+# Changes whenever the system prompt text changes, so logged reports can be
+# grouped by the prompt that produced them without manual version bumps.
+PROMPT_VERSION = hashlib.sha256(ScoutAgent._system_prompt().encode()).hexdigest()[:12]

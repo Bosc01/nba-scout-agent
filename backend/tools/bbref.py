@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import re
 import time
+from datetime import UTC, datetime
 from urllib.parse import quote_plus, urljoin, urlparse
 
 import httpx
@@ -171,16 +172,18 @@ def _url_matches_requested_player(url: str, requested_name: str) -> bool:
     return False
 
 
-async def _sr_get(client: httpx.AsyncClient, url: str) -> tuple[int, str, str]:
+async def _sr_get(client: httpx.AsyncClient, url: str) -> tuple[int, str, str, str | None]:
     """Throttled, allowlisted, Redis-cached GET for Sports Reference pages.
 
-    Returns (status_code, body_text, final_url).
+    Returns (status_code, body_text, final_url, fetched_at). fetched_at is
+    when the page actually left Sports Reference, which for a cache hit can
+    be hours ago; None for cache entries written before it was recorded.
     """
     global _last_sr_request
     cache_key = f"html:{url}"
     cached = await redis_cache.get_json(cache_key)
     if cached is not None:
-        return int(cached["status"]), cached["text"], cached["final_url"]
+        return int(cached["status"]), cached["text"], cached["final_url"], cached.get("fetched_at")
 
     async with _SR_LOCK:
         wait = _SR_SPACING_SECONDS - (time.monotonic() - _last_sr_request)
@@ -198,15 +201,20 @@ async def _sr_get(client: httpx.AsyncClient, url: str) -> tuple[int, str, str]:
                 _last_sr_request = time.monotonic()
 
     status, text, final_url = response.status_code, response.text, str(response.url)
+    fetched_at = datetime.now(UTC).isoformat()
     if status == 200:
         await redis_cache.set_json(
-            cache_key, {"status": status, "text": text, "final_url": final_url}, _HTML_CACHE_TTL_OK
+            cache_key,
+            {"status": status, "text": text, "final_url": final_url, "fetched_at": fetched_at},
+            _HTML_CACHE_TTL_OK,
         )
     elif status == 404:
         await redis_cache.set_json(
-            cache_key, {"status": status, "text": "", "final_url": final_url}, _HTML_CACHE_TTL_MISS
+            cache_key,
+            {"status": status, "text": "", "final_url": final_url, "fetched_at": fetched_at},
+            _HTML_CACHE_TTL_MISS,
         )
-    return status, text, final_url
+    return status, text, final_url, fetched_at
 
 
 def _extract_stats_from_table(
@@ -344,10 +352,12 @@ def _score_confidence(result: dict) -> float:
 def _build_result(
     *, name: str, position: str | None, height: str | None, weight: str | None,
     team: str | None, season: str | None, stats: dict, source_url: str, level: str,
+    fetched_at: str | None,
 ) -> dict:
     result = _empty_result()
     result.update(
         {
+            "fetched_at": fetched_at,
             "status": "ok",
             "http_status": 200,
             "player_name": name,
@@ -417,7 +427,7 @@ async def get_player_stats(player_name: str) -> dict:
             f"{quote_plus(player_name)}"
         )
         async with httpx.AsyncClient(timeout=10.0) as client:
-            status, body, final_url = await _sr_get(client, search_url)
+            status, body, final_url, fetched_at = await _sr_get(client, search_url)
             if status != 200:
                 return _failure(_status_for_http(status), level="pro", http_status=status,
                                 error=f"search returned HTTP {status}")
@@ -436,7 +446,7 @@ async def get_player_stats(player_name: str) -> dict:
                 if not found_link:
                     return _failure("not_found", level="pro", http_status=200,
                                     error="no player link in search results")
-                status, player_html, player_url = await _sr_get(client, found_link)
+                status, player_html, player_url, fetched_at = await _sr_get(client, found_link)
                 if status != 200:
                     return _failure(_status_for_http(status), level="pro", http_status=status,
                                     error=f"player page returned HTTP {status}")
@@ -463,6 +473,7 @@ async def get_player_stats(player_name: str) -> dict:
         return _build_result(
             name=name, position=position, height=height, weight=weight, team=team,
             season=season, stats=stats, source_url=player_url, level="pro",
+            fetched_at=fetched_at,
         )
     except UnsafeURLError as exc:
         return _failure("parse_failed", level="pro", error=str(exc))
@@ -488,6 +499,7 @@ async def get_college_stats(player_name: str) -> dict:
     try:
         player_url: str | None = None
         player_html: str | None = None
+        fetched_at: str | None = None
         blocked_status: int | None = None
 
         async with httpx.AsyncClient(timeout=10.0) as client:
@@ -496,23 +508,24 @@ async def get_college_stats(player_name: str) -> dict:
             # When both -1 and -2 exist the slug is ambiguous between two
             # players; fall through to search rather than guessing.
             direct_urls = _cbb_direct_urls(player_name)
-            direct_hits: list[tuple[str, str]] = []
+            direct_hits: list[tuple[str, str, str | None]] = []
             for direct_url in direct_urls:
-                status, body, final_url = await _sr_get(client, direct_url)
+                status, body, final_url, page_fetched_at = await _sr_get(client, direct_url)
                 if status in (403, 429):
                     blocked_status = status
                     break
                 if status == 200:
-                    direct_hits.append((final_url, body))
+                    direct_hits.append((final_url, body, page_fetched_at))
             if blocked_status is not None:
                 return _failure("blocked", level="college", http_status=blocked_status,
                                 error=f"Sports Reference returned HTTP {blocked_status}")
             if len(direct_hits) == 1:
-                candidate_url, candidate_html = direct_hits[0]
+                candidate_url, candidate_html, candidate_fetched_at = direct_hits[0]
                 candidate_soup = BeautifulSoup(candidate_html, "html.parser")
                 page_name = _extract_page_name(candidate_soup, "")
                 if page_name and _is_same_player(player_name, page_name):
                     player_url, player_html = candidate_url, candidate_html
+                    fetched_at = candidate_fetched_at
 
             # Fall back to the search redirect.
             if not player_html:
@@ -520,7 +533,7 @@ async def get_college_stats(player_name: str) -> dict:
                     "https://www.sports-reference.com/cbb/search/search.fcgi?search="
                     f"{quote_plus(player_name)}"
                 )
-                status, body, final_url = await _sr_get(client, search_url)
+                status, body, final_url, fetched_at = await _sr_get(client, search_url)
                 if status != 200:
                     return _failure(_status_for_http(status), level="college",
                                     http_status=status,
@@ -540,7 +553,7 @@ async def get_college_stats(player_name: str) -> dict:
                     if not found_link:
                         return _failure("not_found", level="college", http_status=200,
                                         error="no player link in search results")
-                    status, player_html, player_url = await _sr_get(client, found_link)
+                    status, player_html, player_url, fetched_at = await _sr_get(client, found_link)
                     if status != 200:
                         return _failure(_status_for_http(status), level="college",
                                         http_status=status,
@@ -563,6 +576,7 @@ async def get_college_stats(player_name: str) -> dict:
         return _build_result(
             name=name, position=position, height=height, weight=weight, team=team,
             season=season, stats=stats, source_url=player_url or "", level="college",
+            fetched_at=fetched_at,
         )
     except UnsafeURLError as exc:
         return _failure("parse_failed", level="college", error=str(exc))
