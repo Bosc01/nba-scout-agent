@@ -10,6 +10,7 @@ the event loop and freeze in-flight SSE streams.
 """
 
 import asyncio
+import logging
 import os
 
 # Guard the import so a missing/broken `supabase` package can never crash the
@@ -18,6 +19,8 @@ try:
     from supabase import create_client
 except ImportError:  # pragma: no cover - package optional at runtime
     create_client = None
+
+logger = logging.getLogger(__name__)
 
 _client = None
 
@@ -30,7 +33,11 @@ def get_client():
         url = os.getenv("SUPABASE_URL")
         key = os.getenv("SUPABASE_ANON_KEY")
         if url and key:
-            _client = create_client(url, key)
+            try:
+                _client = create_client(url, key)
+            except Exception as e:
+                # The cache is optional, so a broken client must not fail a report.
+                logger.warning("Supabase client could not start: %s", e)
     return _client
 
 

@@ -1,5 +1,6 @@
 import asyncio
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -183,6 +184,30 @@ RATE_LIMIT_WINDOW_SECONDS = 3600
 request_log_by_ip: dict[str, list[float]] = {}
 
 
+def _client_ip(request: Request) -> str:
+    """The address the rate limit counts against.
+
+    uvicorn runs with --forwarded-allow-ips="*", so request.client is the left
+    side of X-Forwarded-For, which the caller can write. On Render every public
+    request passes through Cloudflare, which overwrites CF-Connecting-IP.
+    IPv6 counts by /64, because one connection usually holds the whole block.
+    """
+    host = ""
+    if os.getenv("RENDER") == "true":
+        host = request.headers.get("cf-connecting-ip", "").strip()
+    if not host:
+        host = request.client.host if request.client else "unknown"
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return host
+    if ip.version == 6:
+        if ip.ipv4_mapped:
+            return str(ip.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{ip}/64", strict=False))
+    return str(ip)
+
+
 async def _is_rate_limited(ip: str) -> bool:
     # Redis-backed when available, so the budget survives deploys and is
     # shared across replicas; in-memory sliding window otherwise.
@@ -262,7 +287,7 @@ async def _run_scout_job(
 async def scout(req: ScoutRequest, request: Request):
     player_name = _clean_player_name(req.player_name)
     team_context = _clean_player_name(req.team_context, "team_context") if req.team_context else None
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = _client_ip(request)
     if await _is_rate_limited(client_ip):
         raise HTTPException(
             status_code=429,
@@ -291,7 +316,7 @@ async def _scout_stream_response(player_name: str, request: Request, team_contex
     """Stream agent progress as Server-Sent Events, ending with the full report."""
     player_name = _clean_player_name(player_name)
     team_context = _clean_player_name(team_context, "team_context") if team_context else None
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = _client_ip(request)
     if await _is_rate_limited(client_ip):
         raise HTTPException(
             status_code=429,
@@ -373,7 +398,7 @@ async def scout_status(job_id: str):
 async def compare(req: CompareRequest, request: Request):
     player_one = _clean_player_name(req.player_one, "player_one")
     player_two = _clean_player_name(req.player_two, "player_two")
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = _client_ip(request)
     # Same limiter as /scout: this endpoint runs TWO full agents per call and
     # was previously an unbounded Claude and scrape amplifier.
     if await _is_rate_limited(client_ip):
