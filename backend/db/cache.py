@@ -74,7 +74,10 @@ def _set_cached_report_sync(client, player_key: str, report: dict) -> None:
             "player_key": player_key,
             "report": report,
             "hit_count": 1,
-        }
+        },
+        # Without this the conflict is checked on id, so a second report for the
+        # same player breaks the unique key and the stale one stays.
+        on_conflict="player_key",
     ).execute()
 
 
