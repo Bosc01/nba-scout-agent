@@ -11,9 +11,9 @@ from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import parse_qs, unquote, urlparse
 
-from anthropic import AsyncAnthropic
 from dotenv import load_dotenv
 
+from agents.llm import make_client
 from db import redis_cache
 from db.cache import get_cached_report, set_cached_report
 from db.prediction_log import log_report
@@ -186,13 +186,11 @@ _ALLOWED_SOURCE_DOMAINS = [
 
 
 class ScoutAgent:
-    MODEL = "claude-sonnet-4-6"
     MAX_TOOL_CALLS = 5
     NAME_MATCH_THRESHOLD = 0.8
 
     def __init__(self) -> None:
-        api_key = os.getenv("ANTHROPIC_API_KEY")
-        self.client = AsyncAnthropic(api_key=api_key)
+        self.client, self.model = make_client()
         self.tool_call_counts: dict[str, int] = {
             "web_search": 0,
             "get_player_stats": 0,
@@ -460,6 +458,8 @@ Rules:
                         "input": getattr(block, "input", {}) or {},
                     }
                 )
+            elif block_type == "replay":
+                normalized.append({"type": "replay", "items": block.items})
         return normalized
 
     @staticmethod
@@ -799,7 +799,7 @@ Rules:
         final_text = ""
         for _ in range(6):
             response = await self.client.messages.create(
-                model=self.MODEL,
+                model=self.model,
                 max_tokens=2000,
                 temperature=0,
                 system=self._system_prompt(),
@@ -886,7 +886,7 @@ Rules:
                 )
                 messages.append({"role": "user", "content": tool_results_content})
                 final_response = await self.client.messages.create(
-                    model=self.MODEL,
+                    model=self.model,
                     max_tokens=2000,
                     temperature=0,
                     system=self._system_prompt(),
@@ -1033,7 +1033,7 @@ Rules:
             report,
             searched_name=player_name,
             team_context=team_context,
-            model=self.MODEL,
+            model=self.model,
             prompt_version=PROMPT_VERSION,
             source_fetches=self.source_fetches,
             validation_issues=remaining_issues,
