@@ -5,8 +5,9 @@ Usage (from backend/):
 
     python -m evals.run_evals --limit 8
 
-Cost note: every player is one real agent run (roughly $0.05-0.10 of
-Anthropic API usage). There is no hosting cost: nothing here touches the
+Cost note: every player is one real agent run, billed to whichever key is set
+(roughly $0.05-0.10 with Claude Sonnet 4.6; not yet measured with OpenAI).
+There is no hosting cost: nothing here touches the
 deployed service. Keep --limit small for casual runs.
 
 Scoring:
@@ -35,6 +36,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from agents import scout as scout_mod  # noqa: E402
+from agents.llm import ANTHROPIC_MODEL, make_client  # noqa: E402
 from agents.scout import DataRefusal, ScoutAgent  # noqa: E402
 
 EVALS_DIR = Path(__file__).resolve().parent
@@ -145,13 +147,14 @@ def _write_scoreboard(all_runs: list[dict]) -> None:
         "",
         "## Run history",
         "",
-        "| Date (UTC) | Players | Wrong player | Team match / review / missing | Refused | Errors | Mean latency | Mean completeness |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Date (UTC) | Model | Players | Wrong player | Team match / review / missing | Refused | Errors | Mean latency | Mean completeness |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for run in all_runs:
         s = run["summary"]
         lines.append(
-            f"| {run['date']} | {s['players']} | **{s['wrong_player']}** "
+            # Runs from before the model was recorded all used this one.
+            f"| {run['date']} | {run.get('model', ANTHROPIC_MODEL)} | {s['players']} | **{s['wrong_player']}** "
             f"| {s['team_match']} / {s['team_mismatch']} / {s['team_missing']} "
             f"| {s.get('refused', '--')} | {s['errors']} | {s['mean_latency_s']}s "
             f"| {s['mean_completeness']} |"
@@ -183,7 +186,7 @@ def _write_scoreboard(all_runs: list[dict]) -> None:
 async def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=8,
-                        help="players to run (each costs ~$0.05-0.10 of API usage)")
+                        help="players to run (each one is a paid agent run)")
     args = parser.parse_args()
 
     roster = json.loads((EVALS_DIR / "roster.json").read_text())
@@ -218,6 +221,7 @@ async def main() -> int:
 
     run_record = {
         "date": datetime.now(UTC).strftime("%Y-%m-%d %H:%M"),
+        "model": make_client()[1],
         "roster_verified_as_of": roster.get("verified_as_of"),
         "summary": summary,
         "rows": rows,
