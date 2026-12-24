@@ -1,13 +1,13 @@
-# Manual-trigger only, deliberately: every eval player is a real Anthropic
-# API call (~$0.05-0.10 each). No cron, so this never spends money unattended.
-# Requires the ANTHROPIC_API_KEY repository secret. Runs nothing on Render.
+# Manual-trigger only, deliberately: every eval player is a real, paid agent
+# run. No cron, so this never spends money unattended. Needs one repository
+# secret: OPENAI_API_KEY (used first) or ANTHROPIC_API_KEY. Runs nothing on Render.
 name: Evals
 
 on:
   workflow_dispatch:
     inputs:
       limit:
-        description: "Players to run (each ~$0.05-0.10 of API usage)"
+        description: "Players to run (each one is a paid agent run)"
         default: "8"
         required: true
 
@@ -24,6 +24,7 @@ jobs:
         run: pip install -r backend/requirements.txt
       - name: Run evals
         env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: cd backend && python -m evals.run_evals --limit "${{ inputs.limit }}"
       - name: Publish scorecard to run summary
