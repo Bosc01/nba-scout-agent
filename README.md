@@ -73,15 +73,15 @@ URL reach internal addresses, so the guard exists to stop that.
 
 ## Stack
 
-Python, FastAPI, Claude API (tool use), React, Tailwind, Redis, Supabase,
-deployed on Railway.
+Python, FastAPI, Claude or OpenAI API (tool use), React, Tailwind, Redis,
+Supabase, deployed on Render.
 
 ## Local setup
 
 Backend:
 
     cd backend && pip install -r requirements.txt
-    cp .env.example .env  # add your ANTHROPIC_API_KEY
+    cp .env.example .env  # add OPENAI_API_KEY or ANTHROPIC_API_KEY
     uvicorn main:app --reload
 
 Frontend:
@@ -94,8 +94,9 @@ Frontend:
   `http://localhost:8000` for local development. Production builds must set
   it to the deployed API origin, or every request will point at localhost.
 - Backend environment variables are documented in `backend/.env.example`.
-  Everything except `ANTHROPIC_API_KEY` is optional; each feature turns into a
-  no-op when its variable is missing.
+  One model key is required: `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`. When both
+  are set, OpenAI is used. Everything else is optional; each feature turns into
+  a no-op when its variable is missing.
 
 ## Database migrations
 
@@ -110,10 +111,11 @@ history:
 
     cd backend && python -m evals.run_evals --limit 8
 
-Each player is one real Anthropic API call (roughly $0.05 to $0.10), so the
-GitHub Actions `Evals` workflow is manual-trigger only and needs the
-`ANTHROPIC_API_KEY` repository secret. The evals never touch the deployed
-service.
+Each player is one real, paid agent run, so the GitHub Actions `Evals` workflow
+is manual-trigger only and needs one of the two model keys as a repository
+secret. The evals never touch the deployed service. The scorecard names the
+model behind each run. Every run so far used Claude Sonnet 4.6, so those numbers
+say nothing about the OpenAI model yet.
 
 ## Measuring accuracy
 
@@ -202,8 +204,8 @@ flagged because their hit rates are mostly noise.
 ## Tests
 
     cd backend && pip install -r requirements-dev.txt
-    python -m pytest tests/ -q     # 91 tests
+    python -m pytest tests/ -q     # 97 tests
     ruff check .
 
-CI runs ruff, the 91 tests, and the frontend build on every push and pull
+CI runs ruff, the 97 tests, and the frontend build on every push and pull
 request.

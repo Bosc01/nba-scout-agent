@@ -8,11 +8,11 @@ is flagged for human review (roster aliases can go stale after trades).
 
 ## Run history
 
-| Date (UTC) | Players | Wrong player | Team match / review / missing | Refused | Errors | Mean latency | Mean completeness |
-|---|---|---|---|---|---|---|---|
-| 2026-09-02 08:35 | 8 | **0** | 7 / 1 / 0 | -- | 0 | 35.6s | 0.855 |
-| 2026-10-22 17:41 | 8 | **0** | 7 / 1 / 0 | 0 | 0 | 28.9s | 0.921 |
-| 2026-10-22 17:51 | 8 | **0** | 8 / 0 / 0 | 0 | 0 | 30.3s | 0.895 |
+| Date (UTC) | Model | Players | Wrong player | Team match / review / missing | Refused | Errors | Mean latency | Mean completeness |
+|---|---|---|---|---|---|---|---|---|
+| 2026-09-02 08:35 | claude-sonnet-4-6 | 8 | **0** | 7 / 1 / 0 | -- | 0 | 35.6s | 0.855 |
+| 2026-10-22 17:41 | claude-sonnet-4-6 | 8 | **0** | 7 / 1 / 0 | 0 | 0 | 28.9s | 0.921 |
+| 2026-10-22 17:51 | claude-sonnet-4-6 | 8 | **0** | 8 / 0 / 0 | 0 | 0 | 30.3s | 0.895 |
 
 ## Latest run detail (2026-10-22 17:51)
 
