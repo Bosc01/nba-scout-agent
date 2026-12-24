@@ -76,7 +76,7 @@ async def test_fresh_report_logged_once_and_cache_hit_not_logged(log_path):
     assert row["draft_year"] == 2026
     assert row["draft_round"] == "Lottery"
     assert row["confidence"] == 0.62
-    assert row["model"] == ScoutAgent.MODEL
+    assert row["model"] == agent.model
     assert row["prompt_version"] == PROMPT_VERSION
     assert json.loads(row["source_fetches_json"]) == fetches
     assert json.loads(row["validation_issues_json"]) == []
