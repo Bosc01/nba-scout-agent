@@ -70,6 +70,7 @@ def _empty_result() -> dict:
         "minutes": None,
         "source_url": None,
         "level": None,
+        "earlier_seasons": [],
         "confidence": 0.0,
     }
 
@@ -232,16 +233,35 @@ async def _sr_get(client: httpx.AsyncClient, url: str) -> tuple[int, str, str, s
     return status, text, final_url, fetched_at
 
 
-def _extract_stats_from_table(
-    soup: BeautifulSoup, table_ids: list[str]
-) -> tuple[dict | None, str | None, str | None]:
-    """Parse the newest season row from a stats table.
+def _row_season(row) -> str | None:
+    cell = row.find(["th", "td"], {"data-stat": "year_id"}) or row.find(
+        ["th", "td"], {"data-stat": "season"}
+    )
+    if cell is None:
+        return None
+    return cell.get_text(strip=True) or None
 
-    Returns (stats, team, season). stats is None when no table matched at
-    all — a parse failure the caller must surface — as opposed to a real
-    table with missing values. Within the latest season, a TOT/2TM combined
-    row is preferred over a single team's partial split.
-    """
+
+def _row_team(row) -> str | None:
+    cell = row.find("td", {"data-stat": "team_name_abbr"}) or row.find(
+        "td", {"data-stat": "team_id"}
+    )
+    if cell is None:
+        return None
+    return cell.get_text(strip=True) or None
+
+
+def _row_stat(row, *names: str) -> str | None:
+    for name in names:
+        cell = row.find("td", {"data-stat": name})
+        text = cell.get_text(strip=True) if cell else ""
+        if text and text != "--":
+            return text
+    return None
+
+
+def _find_season_rows(soup: BeautifulSoup, table_ids: list[str]) -> list:
+    """The rows of a stats table, one or more a season, oldest first. Empty without a table."""
     table = None
     for table_id in table_ids:
         table = soup.find("table", {"id": table_id})
@@ -262,29 +282,9 @@ def _extract_stats_from_table(
             if table is not None:
                 break
 
-    if table is None:
-        return None, None, None
-
-    tbody = table.find("tbody")
+    tbody = table.find("tbody") if table is not None else None
     if tbody is None:
-        return None, None, None
-
-    def row_season(row) -> str | None:
-        cell = row.find(["th", "td"], {"data-stat": "year_id"}) or row.find(
-            ["th", "td"], {"data-stat": "season"}
-        )
-        if cell is None:
-            return None
-        text = cell.get_text(strip=True)
-        return text or None
-
-    def row_team(row) -> str | None:
-        cell = row.find("td", {"data-stat": "team_name_abbr"}) or row.find(
-            "td", {"data-stat": "team_id"}
-        )
-        if cell is None:
-            return None
-        return cell.get_text(strip=True) or None
+        return []
 
     valid_rows = []
     for row in tbody.find_all("tr"):
@@ -296,30 +296,38 @@ def _extract_stats_from_table(
             continue
         valid_rows.append(row)
 
+    return valid_rows
+
+
+def _whole_season(rows: list, season: str):
+    """The row for a season. The combined row wins over a split for one team."""
+    season_rows = [r for r in rows if _row_season(r) == season]
+    for row in season_rows:
+        if (_row_team(row) or "").upper() in _TOTAL_ROW_TEAMS:
+            return row
+    return season_rows[-1]
+
+
+def _extract_stats_from_table(
+    soup: BeautifulSoup, table_ids: list[str]
+) -> tuple[dict | None, str | None, str | None]:
+    """Parse the newest season row from a stats table.
+
+    Returns (stats, team, season). stats is None when no table matched at
+    all, a parse failure the caller must surface, as opposed to a real
+    table with missing values.
+    """
+    valid_rows = _find_season_rows(soup, table_ids)
     if not valid_rows:
         return None, None, None
 
-    latest_season = row_season(valid_rows[-1])
-    candidate = valid_rows[-1]
-    if latest_season:
-        season_rows = [r for r in valid_rows if row_season(r) == latest_season]
-        for row in season_rows:
-            if (row_team(row) or "").upper() in _TOTAL_ROW_TEAMS:
-                candidate = row
-                break
-        else:
-            candidate = season_rows[-1]
+    latest_season = _row_season(valid_rows[-1])
+    candidate = _whole_season(valid_rows, latest_season) if latest_season else valid_rows[-1]
 
     def get_stat(stat_name: str) -> str | None:
-        cell = candidate.find("td", {"data-stat": stat_name})
-        if cell is None:
-            return None
-        text = cell.get_text(strip=True)
-        if not text or text == "--":
-            return None
-        return text
+        return _row_stat(candidate, stat_name)
 
-    team = row_team(candidate)
+    team = _row_team(candidate)
     stats = {
         "pts": _to_float(get_stat("pts_per_g")),
         "reb": _to_float(get_stat("trb_per_g")),
@@ -332,7 +340,26 @@ def _extract_stats_from_table(
         "games": _to_int(get_stat("games") or get_stat("g")),
         "minutes": _to_float(get_stat("mp_per_g")),
     }
-    return stats, team, row_season(candidate)
+    return stats, team, _row_season(candidate)
+
+
+def _earlier_seasons(soup: BeautifulSoup, table_ids: list[str], newest: str | None) -> list[dict]:
+    """The basics of each season before the newest one, so that a player with a history
+    is not judged on one game."""
+    rows = _find_season_rows(soup, table_ids)
+    seasons = dict.fromkeys(s for s in map(_row_season, rows) if s and s != newest)
+    earlier = []
+    for season in seasons:
+        row = _whole_season(rows, season)
+        earlier.append({
+            "season": season,
+            "team": _row_team(row),
+            "games": _to_int(_row_stat(row, "games", "g")),
+            "pts": _to_float(_row_stat(row, "pts_per_g")),
+            "reb": _to_float(_row_stat(row, "trb_per_g")),
+            "ast": _to_float(_row_stat(row, "ast_per_g")),
+        })
+    return earlier[-4:]
 
 
 def _extract_page_name(soup: BeautifulSoup, fallback: str) -> str:
@@ -367,7 +394,7 @@ def _score_confidence(result: dict) -> float:
 def _build_result(
     *, name: str, position: str | None, height: str | None, weight: str | None,
     team: str | None, season: str | None, stats: dict, source_url: str, level: str,
-    fetched_at: str | None,
+    fetched_at: str | None, earlier_seasons: list[dict],
 ) -> dict:
     result = _empty_result()
     result.update(
@@ -393,6 +420,7 @@ def _build_result(
             "minutes": stats["minutes"],
             "source_url": source_url,
             "level": level,
+            "earlier_seasons": earlier_seasons,
         }
     )
     result["confidence"] = _score_confidence(result)
@@ -492,6 +520,7 @@ async def get_player_stats(player_name: str) -> dict:
             name=name, position=position, height=height, weight=weight, team=team,
             season=season, stats=stats, source_url=player_url, level="pro",
             fetched_at=fetched_at,
+            earlier_seasons=_earlier_seasons(soup, ["per_game_stats", "per_game"], season),
         )
     except UnsafeURLError as exc:
         return _failure("parse_failed", level="pro", error=str(exc))
@@ -611,6 +640,7 @@ async def get_college_stats(player_name: str) -> dict:
             name=name, position=position, height=height, weight=weight, team=team,
             season=season, stats=stats, source_url=player_url or "", level="college",
             fetched_at=fetched_at,
+            earlier_seasons=_earlier_seasons(soup, ["players_per_game"], season),
         )
     except UnsafeURLError as exc:
         return _failure("parse_failed", level="college", error=str(exc))

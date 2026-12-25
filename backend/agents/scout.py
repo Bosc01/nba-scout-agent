@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import unicodedata
 from collections import deque
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -205,6 +206,21 @@ _ALLOWED_SOURCE_DOMAINS = [
 ]
 
 
+def _squash(text: str) -> str:
+    """Letters and digits only, without accents: "V.J. Dëmin" becomes "vjdemin"."""
+    plain = unicodedata.normalize("NFKD", unquote(text)).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]", "", plain.lower())
+
+
+def names_player(player_name: str, *texts: Any) -> bool:
+    """True when one of the texts holds the player's full name.
+
+    A search for Jalen Williams also returns pages about Jalen Green and the name Jalen.
+    """
+    name = _squash(player_name)
+    return bool(name) and any(name in _squash(str(text or "")) for text in texts)
+
+
 class ScoutAgent:
     MODEL = "claude-sonnet-4-6"
     MAX_TOOL_CALLS = 5
@@ -364,6 +380,12 @@ using the data:
   those exact stats from web-search prose.
 - "not_found": the source has no page for this player.
 
+The stats tools also return "earlier_seasons". Use them for context:
+- Never call a player unproven, and never say that there are only N games
+  of data, when earlier seasons show more. Write "this season" when a
+  number covers the newest season only.
+- Name the season when you cite a number from an earlier one.
+
 After retrieving stats from any tool, verify the player matches
 by checking:
 1. Does the team/school match what was searched?
@@ -416,7 +438,7 @@ Use EXACTLY this schema and these field names (do not invent your own):
   },
   "draft_projection": {
     "year": integer | null,
-    "round": string | null,     // e.g. "Lottery", "Late First", "Second Round", "Undrafted"
+    "round": string | null,     // null for the whole object when get_player_stats is "ok". e.g. "Lottery", "Late First", "Second Round", "Undrafted"
     "notes": string             // brief explanation of why this projection tier fits
   },
   "confidence": number,          // 0.0-1.0, honest assessment of data completeness
@@ -430,7 +452,9 @@ Rules:
 - If a field has no data from tools, set to null (or [] for lists, "" for nba_comp.reasoning only when no data at all)
 - Strengths/weaknesses must reference specific stats or observations from tools
 - nba_comp must always be attempted when stats exist; null only if truly insufficient data
-- Always include a draft_projection based on the data found.
+- Set draft_projection to null when get_player_stats returned "ok", because
+  that player is already in the NBA. Otherwise always include one, based on
+  the data found.
   Use these tiers:
   - Lottery (top 14)
   - Late First (15-30)
@@ -631,8 +655,9 @@ Rules:
         report["confidence"] = self._clamp_confidence(raw.get("confidence"))
 
         report_sources = [str(src) for src in raw.get("sources", []) if isinstance(src, str)]
-        merged_sources = list(dict.fromkeys([*report_sources, *sorted(sources)]))
-        # Model-listed URLs get vetted too, not just tool-result URLs.
+        # The model may only choose from the pages that the tools read. It may not add one.
+        chosen = [src for src in map(self._normalize_source_url, report_sources) if src in sources]
+        merged_sources = list(dict.fromkeys([*chosen, *sorted(sources)]))
         report["sources"] = [src for src in merged_sources if self._is_valid_source(src)]
 
         if not isinstance(report.get("generated_at"), str) or not report["generated_at"]:
@@ -872,7 +897,8 @@ Rules:
                 if isinstance(result, list):
                     for item in result:
                         url = item.get("url") if isinstance(item, dict) else None
-                        if isinstance(url, str) and url:
+                        # The snippet does not count: it can name a teammate or an opponent.
+                        if isinstance(url, str) and names_player(player_name, url, item.get("title")):
                             seen_sources.add(self._normalize_source_url(url))
                 elif isinstance(result, dict):
                     source_url = result.get("source_url")
@@ -942,6 +968,10 @@ Rules:
         team = team_this_season(self.source_fetches, datetime.now(UTC))
         if team and not team_context and team.lower() not in str(report.get("team") or "").lower():
             report["team"] = team
+
+        # A player with NBA stats has been drafted or signed. There is nothing to project.
+        if any(f["tool"] == "get_player_stats" and f.get("has_stats") for f in self.source_fetches):
+            report["draft_projection"] = None
 
         # A report can never be more confident than the best tool evidence
         # behind it. With no scraper stats at all, cap at 0.5.
