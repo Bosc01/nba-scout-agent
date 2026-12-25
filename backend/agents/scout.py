@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import unicodedata
 from collections import deque
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -203,6 +204,21 @@ _ALLOWED_SOURCE_DOMAINS = [
     "si.com", "bleacherreport.com", "theathletic.com", "cbssports.com",
     "usatoday.com", "washingtonpost.com", "latimes.com", "nypost.com",
 ]
+
+
+def _squash(text: str) -> str:
+    """Letters and digits only, without accents: "V.J. Dëmin" becomes "vjdemin"."""
+    plain = unicodedata.normalize("NFKD", unquote(text)).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]", "", plain.lower())
+
+
+def names_player(player_name: str, *texts: Any) -> bool:
+    """True when one of the texts holds the player's full name.
+
+    A search for Jalen Williams also returns pages about Jalen Green and the name Jalen.
+    """
+    name = _squash(player_name)
+    return bool(name) and any(name in _squash(str(text or "")) for text in texts)
 
 
 class ScoutAgent:
@@ -631,8 +647,9 @@ Rules:
         report["confidence"] = self._clamp_confidence(raw.get("confidence"))
 
         report_sources = [str(src) for src in raw.get("sources", []) if isinstance(src, str)]
-        merged_sources = list(dict.fromkeys([*report_sources, *sorted(sources)]))
-        # Model-listed URLs get vetted too, not just tool-result URLs.
+        # The model may only choose from the pages that the tools read. It may not add one.
+        chosen = [src for src in map(self._normalize_source_url, report_sources) if src in sources]
+        merged_sources = list(dict.fromkeys([*chosen, *sorted(sources)]))
         report["sources"] = [src for src in merged_sources if self._is_valid_source(src)]
 
         if not isinstance(report.get("generated_at"), str) or not report["generated_at"]:
@@ -872,7 +889,8 @@ Rules:
                 if isinstance(result, list):
                     for item in result:
                         url = item.get("url") if isinstance(item, dict) else None
-                        if isinstance(url, str) and url:
+                        # The snippet does not count: it can name a teammate or an opponent.
+                        if isinstance(url, str) and names_player(player_name, url, item.get("title")):
                             seen_sources.add(self._normalize_source_url(url))
                 elif isinstance(result, dict):
                     source_url = result.get("source_url")

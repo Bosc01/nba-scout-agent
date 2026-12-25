@@ -165,7 +165,7 @@ async def _run_one(entry: dict, saved: list[dict]) -> dict:
     row: dict = {"name": name}
     steps: list[dict] = []
 
-    def keep_step(event: dict) -> None:
+    async def keep_step(event: dict) -> None:
         steps.append({"t": round(time.perf_counter() - start, 1)} | event)
 
     try:
