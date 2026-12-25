@@ -6,7 +6,7 @@ import pytest
 from bs4 import BeautifulSoup
 
 from tools import bbref
-from tools.bbref import _extract_stats_from_table, _parse_espn_stats_tables, _to_int
+from tools.bbref import _earlier_seasons, _extract_stats_from_table, _parse_espn_stats_tables, _to_int
 
 
 def test_extract_stats_from_real_cbb_fixture(load_fixture):
@@ -96,3 +96,37 @@ async def test_old_era_namesake_is_skipped_on_slug_and_in_search(load_fixture, m
     assert requested[-1] == "https://www.sports-reference.com/cbb/players/cameron-boozer-3.html"
     assert result["status"] != "ok"
     assert result["team"] != "Troy"
+
+
+def _season(season, team, games, points):
+    cells = {"team_name_abbr": team, "games": games, "pts_per_g": points, "trb_per_g": 5.3, "ast_per_g": 3.4}
+    return f'<tr><th data-stat="year_id">{season}</th>' + "".join(
+        f'<td data-stat="{name}">{value}</td>' for name, value in cells.items()
+    ) + "</tr>"
+
+
+def _table(*rows):
+    return BeautifulSoup(f'<table id="per_game_stats"><tbody>{"".join(rows)}</tbody></table>', "html.parser")
+
+
+def test_earlier_seasons_tell_an_injured_player_from_an_unproven_one():
+    # Kon Knueppel on 2026-12-25: one game this season, 81 the season before.
+    soup = _table(_season("2025-26", "CHO", 81, 18.5), _season("2026-27", "CHO", 1, 3.0))
+    assert _extract_stats_from_table(soup, ["per_game_stats"])[0]["games"] == 1
+    assert _earlier_seasons(soup, ["per_game_stats"], "2026-27") == [
+        {"season": "2025-26", "team": "CHO", "games": 81, "pts": 18.5, "reb": 5.3, "ast": 3.4}
+    ]
+
+
+def test_a_traded_player_has_one_row_for_an_earlier_season():
+    soup = _table(
+        _season("2025-26", "2TM", 60, 10.0), _season("2025-26", "MIA", 40, 9.0),
+        _season("2025-26", "MIL", 20, 12.0), _season("2026-27", "MIL", 21, 7.9),
+    )
+    assert [(s["team"], s["games"]) for s in _earlier_seasons(soup, ["per_game_stats"], "2026-27")] == [("2TM", 60)]
+
+
+def test_a_first_season_has_nothing_before_it():
+    soup = _table(_season("2026-27", "WAS", 27, 17.1))
+    assert _earlier_seasons(soup, ["per_game_stats"], "2026-27") == []
+    assert _earlier_seasons(BeautifulSoup("", "html.parser"), ["per_game_stats"], None) == []

@@ -123,3 +123,17 @@ async def test_unparseable_output_raises_instead_of_null_report():
     )
     with pytest.raises(EmptyReportError):
         await agent._generate_once("Test Player")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("tool", "projected"), [("get_player_stats", False), ("get_college_stats", True)])
+async def test_a_player_already_in_the_nba_gets_no_draft_projection(tool, projected):
+    call = _Block("tool_use", id="tu_0", name=tool, input={"player_name": "Test Player"})
+    report = _VALID_REPORT | {"draft_projection": {"year": 2025, "round": "Late First", "notes": ""}}
+    agent, _, _ = _stubbed_agent([_Response([call]), _Response([_text(json.dumps(report))])])
+
+    async def one_stats_page(tool_name: str, tool_input: dict):
+        return {"status": "ok", "pts": 10.0, "team": "Utah Jazz", "season": "2026-27", "confidence": 1.0}
+
+    agent._run_tool_inner = one_stats_page
+    assert bool((await agent._generate_once("Test Player"))["draft_projection"]) is projected

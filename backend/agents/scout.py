@@ -380,6 +380,12 @@ using the data:
   those exact stats from web-search prose.
 - "not_found": the source has no page for this player.
 
+The stats tools also return "earlier_seasons". Use them for context:
+- Never call a player unproven, and never say that there are only N games
+  of data, when earlier seasons show more. Write "this season" when a
+  number covers the newest season only.
+- Name the season when you cite a number from an earlier one.
+
 After retrieving stats from any tool, verify the player matches
 by checking:
 1. Does the team/school match what was searched?
@@ -432,7 +438,7 @@ Use EXACTLY this schema and these field names (do not invent your own):
   },
   "draft_projection": {
     "year": integer | null,
-    "round": string | null,     // e.g. "Lottery", "Late First", "Second Round", "Undrafted"
+    "round": string | null,     // null for the whole object when get_player_stats is "ok". e.g. "Lottery", "Late First", "Second Round", "Undrafted"
     "notes": string             // brief explanation of why this projection tier fits
   },
   "confidence": number,          // 0.0-1.0, honest assessment of data completeness
@@ -446,7 +452,9 @@ Rules:
 - If a field has no data from tools, set to null (or [] for lists, "" for nba_comp.reasoning only when no data at all)
 - Strengths/weaknesses must reference specific stats or observations from tools
 - nba_comp must always be attempted when stats exist; null only if truly insufficient data
-- Always include a draft_projection based on the data found.
+- Set draft_projection to null when get_player_stats returned "ok", because
+  that player is already in the NBA. Otherwise always include one, based on
+  the data found.
   Use these tiers:
   - Lottery (top 14)
   - Late First (15-30)
@@ -960,6 +968,10 @@ Rules:
         team = team_this_season(self.source_fetches, datetime.now(UTC))
         if team and not team_context and team.lower() not in str(report.get("team") or "").lower():
             report["team"] = team
+
+        # A player with NBA stats has been drafted or signed. There is nothing to project.
+        if any(f["tool"] == "get_player_stats" and f.get("has_stats") for f in self.source_fetches):
+            report["draft_projection"] = None
 
         # A report can never be more confident than the best tool evidence
         # behind it. With no scraper stats at all, cap at 0.5.
