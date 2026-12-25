@@ -159,14 +159,20 @@ def _record_calls(agent: ScoutAgent, row: dict) -> None:
     agent._run_tool_inner = recorded_tool
 
 
-async def _run_one(entry: dict) -> dict:
+async def _run_one(entry: dict, saved: list[dict]) -> dict:
     name = entry["name"]
     start = time.perf_counter()
     row: dict = {"name": name}
+    steps: list[dict] = []
+
+    def keep_step(event: dict) -> None:
+        steps.append({"t": round(time.perf_counter() - start, 1)} | event)
+
     try:
         agent = ScoutAgent()
         _record_calls(agent, row)
-        report = await agent.generate_report(name)
+        report = await agent.generate_report(name, progress_cb=keep_step)
+        saved.append({"name": name, "steps": steps, "report": report})
         row["latency_s"] = round(time.perf_counter() - start, 2)
         row["reported_name"] = report.get("player_name")
         row["reported_team"] = report.get("team")
@@ -259,6 +265,8 @@ async def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=8,
                         help="players to run (each costs about $0.04 of API usage)")
+    parser.add_argument("--reports", type=Path,
+                        help="also save each full report and the agent's steps to this file")
     args = parser.parse_args()
 
     roster = json.loads((EVALS_DIR / "roster.json").read_text())
@@ -268,8 +276,9 @@ async def main() -> int:
     print(f"Running {len(players)} evals (live agent runs, caches disabled)…")
 
     rows: list[dict] = []
+    saved: list[dict] = []
     for i, entry in enumerate(players, start=1):
-        row = await _run_one(entry)
+        row = await _run_one(entry, saved)
         rows.append(row)
         status = "ERROR" if row.get("error") else "REFUSED" if row.get("refused") else (
             "WRONG PLAYER" if row["wrong_player"] else f"ok/{row['team']}"
@@ -305,6 +314,11 @@ async def main() -> int:
     RESULTS_DIR.mkdir(exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H%M")
     (RESULTS_DIR / f"{stamp}.json").write_text(json.dumps(run_record, indent=2))
+
+    if args.reports:
+        args.reports.write_text(json.dumps(
+            {"date": run_record["date"], "code_commit": run_record["code_commit"], "runs": saved}, indent=1
+        ) + "\n")
 
     history = []
     for path in sorted(RESULTS_DIR.glob("*.json")):

@@ -2,8 +2,9 @@
 
 Scouting reports for college and international basketball prospects. Type a
 player's name and an agent built on Claude researches them across six sources
-and writes a report with stats, strengths and weaknesses backed by evidence,
-an NBA comparison, a confidence score, and a citation for every claim.
+and writes a report with stats, strengths and weaknesses, an NBA comparison,
+a confidence score, and a list of the pages it used. It is live at
+[nbascout.app](https://nbascout.app).
 
 ## Why
 
@@ -84,7 +85,7 @@ URL reach internal addresses, so the guard exists to stop that.
 ## Stack
 
 Python, FastAPI, Claude API (tool use), React, Tailwind, Redis, Supabase,
-deployed on Railway.
+with the backend on Render and the frontend on Vercel.
 
 ## Local setup
 
@@ -138,8 +139,8 @@ default `backend/data/predictions.db` (set `PREDICTION_LOG_PATH` to move
 it). Cache hits are not logged again. Each row holds the searched name,
 the claimed player, team, season and draft projection, the confidence,
 the model, a hash of the system prompt, the deployed commit, the fetch
-time of every source, and the full report JSON. On Railway, point
-`PREDICTION_LOG_PATH` at a mounted volume or the log resets on every
+time of every source, and the full report JSON. Point
+`PREDICTION_LOG_PATH` at a mounted disk, or the log resets on every
 deploy.
 
 To look at it directly:
