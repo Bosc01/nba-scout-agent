@@ -5,6 +5,7 @@ import difflib
 import hashlib
 import json
 import os
+import re
 from collections import deque
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -100,6 +101,25 @@ def check_freshness(
     if season_is_current(report_season, now) is False:
         return [f"report describes the {report_season} season"], None
     return [], min(passed)
+
+
+def season_label(now: datetime) -> str:
+    """The season under way, or the next one from July on: "2026-27" in December 2026."""
+    start = now.year if now.month >= 7 else now.year - 1
+    return f"{start}-{(start + 1) % 100:02d}"
+
+
+def team_this_season(source_fetches: list[dict[str, Any]], now: datetime) -> str | None:
+    """The team on a stats page that already covers this season. The NBA page wins."""
+    teams = {
+        f["tool"]: f["team"]
+        for f in source_fetches
+        if f.get("has_stats") and f.get("team") and f.get("season") == season_label(now)
+        # With no team in the bio, the NBA page falls back to a code from the stats table,
+        # such as "MIL", or "2TM" after a trade. That is not where the player is now.
+        and not (f["tool"] == "get_player_stats" and re.fullmatch(r"[A-Z0-9]{2,3}", f["team"]))
+    }
+    return next((teams[tool] for tool in _STATS_TOOLS if tool in teams), None)
 
 
 def _cache_is_fresh(report: dict[str, Any]) -> bool:
@@ -295,9 +315,12 @@ class ScoutAgent:
             },
         ]
 
-    @staticmethod
-    def _system_prompt() -> str:
-        return """SPEED MODE: You have a HARD budget of 5 tool calls total.
+    @classmethod
+    def _system_prompt(cls, now: datetime | None = None) -> str:
+        return cls._PROMPT.replace("<SEASON>", season_label(now or datetime.now(UTC)))
+
+    # <SEASON> is filled in on each run, so the searches never ask about an old season.
+    _PROMPT = """SPEED MODE: You have a HARD budget of 5 tool calls total.
 Issue ALL FIVE tool calls AT ONCE in your FIRST response — do not
 wait for any result before issuing the others; they execute in
 parallel. After the results return, generate the final JSON
@@ -306,8 +329,8 @@ immediately. No second round of tool calls under any circumstances.
 Default batch for college/NBA players:
 1. get_player_stats
 2. get_college_stats
-3. web_search: '{player_name} height weight position team 2026 NBA draft'
-4. web_search: '{player_name} scouting report strengths weaknesses stats 2025-26'
+3. web_search: '{player_name} current team <SEASON> height weight position'
+4. web_search: '{player_name} scouting report strengths weaknesses stats <SEASON>'
 5. web_search: '{player_name} true shooting percentage usage rate BPM PER advanced stats'
 
 For international pros, swap get_college_stats for
@@ -360,8 +383,8 @@ Use EXACTLY this schema and these field names (do not invent your own):
   "player_name": string,
   "position": string | null,
   "age": integer | null,
-  "team": string | null,
-  "season": string | null,           // the season the stats describe, copied from the tool's "season" field (e.g. "2025-26")
+  "team": string | null,             // the team the player is on in <SEASON>, after any draft, trade, signing, or transfer. A college, pro, or national team, never a high school. Null only when no result names one
+  "season": string | null,           // the season the stats describe, copied from the tool's "season" field (e.g. "<SEASON>")
   "physical": {
     "height": string | null,    // e.g. "6-9" — copy from get_player_stats.height
     "weight": string | null,    // e.g. "205lb" — copy from get_player_stats.weight
@@ -632,6 +655,7 @@ Rules:
                  "source_url": result.get("source_url"),
                  "fetched_at": result["fetched_at"] if "fetched_at" in result else called_at,
                  "season": result.get("season"),
+                 "team": result.get("team"),
                  "has_stats": tool_name in _STATS_TOOLS and result.get("status") == "ok"
                  and any(result.get(k) is not None for k in ("pts", "reb", "ast", "fg_pct"))}
             )
@@ -913,6 +937,12 @@ Rules:
             )
         report = self._normalize_report(raw_report, player_name, seen_sources)
 
+        # The model sometimes reports an old college, or no team, although the stats page
+        # it just read has the current one. A team that the user asked for is left alone.
+        team = team_this_season(self.source_fetches, datetime.now(UTC))
+        if team and not team_context and team.lower() not in str(report.get("team") or "").lower():
+            report["team"] = team
+
         # A report can never be more confident than the best tool evidence
         # behind it. With no scraper stats at all, cap at 0.5.
         evidence_cap = max(self._tool_stat_confidences) if self._tool_stat_confidences else 0.5
@@ -1057,4 +1087,4 @@ Rules:
 
 # Changes whenever the system prompt text changes, so logged reports can be
 # grouped by the prompt that produced them without manual version bumps.
-PROMPT_VERSION = hashlib.sha256(ScoutAgent._system_prompt().encode()).hexdigest()[:12]
+PROMPT_VERSION = hashlib.sha256(ScoutAgent._PROMPT.encode()).hexdigest()[:12]

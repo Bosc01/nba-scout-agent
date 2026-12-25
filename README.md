@@ -36,19 +36,29 @@ for persistence.
 
 The hardest failure for a scouting agent is reporting the wrong person: two
 players with similar names, or a twin. `backend/evals` runs the live agent
-against a ground-truth roster and writes a dated scorecard to `EVALS.md`. Runs
-on 8 players including the Boozer twins:
+against a ground-truth roster and writes a dated scorecard to `EVALS.md`. A
+team is right only if it is where the player is now, and each current team in
+the roster names the page it was checked against. Two runs on the same 19
+players, on 24 December 2026:
 
-| Run | Wrong player | Team matches | Flagged for review | Mean completeness | Mean latency |
-|---|---|---|---|---|---|
-| First (2026-09-02) | **0** | 7 of 8 | 1 | 0.855 | 35.6 s |
-| Latest (2026-10-22) | **0** | 8 of 8 | 0 | 0.895 | 30.3 s |
+| Run | Wrong player | Current team right | Refused | Mean completeness | Mean latency | Cost |
+|---|---|---|---|---|---|---|
+| Before the fix (ab3b578) | **0** | 11 of 17 | 2 | 0.817 | 27.9 s | $0.77 |
+| After the fix (d66a095) | **0** | 17 of 17 | 0 | 0.892 | 28.6 s | $0.78 |
 
-The flag in the first run was a team the roster did not expect, which is
-exactly what the review step is for: rosters go stale when players transfer
-or turn pro. Before the latest run, a live check found the college scraper
-returning a different Cameron Boozer, from the 1994-95 season, as current
-data. The lookup now skips same-name players from past eras.
+Two of the 19 have no confirmed current team, so their team is not scored.
+The two refused players count as not right. The first run showed three bugs:
+
+- The college scraper read the "High School" line as the player's team.
+- Names with accents, such as Egor Dëmin, never matched, so the agent refused.
+- The searches still asked about the 2025-26 season and the 2026 draft.
+
+One run per player is a small sample, and rosters go stale, so the scorecard
+lists every past run. Runs before 24 December 2026 also accepted an earlier
+college or team as right, and cannot be compared with these. In October, a
+live check had found the college scraper returning a different Cameron Boozer,
+from the 1994-95 season. The lookup now skips same-name players from past
+eras, but not one who plays today: a second Kam Jones, at LIU, still comes up.
 
 The confidence score is deliberately conservative. A report that says "I am
 not sure about this" is more useful to a scout than one that sounds certain
@@ -108,9 +118,9 @@ history:
 
 ## Evals
 
-    cd backend && python -m evals.run_evals --limit 8
+    cd backend && python -m evals.run_evals --limit 19
 
-Each player is one real Anthropic API call (roughly $0.05 to $0.10), so the
+Each player is one real agent run (about $0.04), so the
 GitHub Actions `Evals` workflow is manual-trigger only and needs the
 `ANTHROPIC_API_KEY` repository secret. The evals never touch the deployed
 service.
@@ -202,8 +212,8 @@ flagged because their hit rates are mostly noise.
 ## Tests
 
     cd backend && pip install -r requirements-dev.txt
-    python -m pytest tests/ -q     # 91 tests
+    python -m pytest tests/ -q     # 131 tests
     ruff check .
 
-CI runs ruff, the 91 tests, and the frontend build on every push and pull
+CI runs ruff, the 131 tests, and the frontend build on every push and pull
 request.

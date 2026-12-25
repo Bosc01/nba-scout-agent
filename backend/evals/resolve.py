@@ -92,7 +92,10 @@ def _save(conn, prediction_id, claim, actual, hit, source, *, replace: bool) -> 
 
 
 def resolve_from_roster(conn: sqlite3.Connection, roster: dict) -> dict:
-    aliases_by_name = {p["name"].lower(): p["team_aliases"] for p in roster["players"]}
+    # A logged report may be older than the last move, so earlier teams count here.
+    aliases_by_name = {
+        p["name"].lower(): [*(p["current_team"] or []), *p["past_teams"]] for p in roster["players"]
+    }
     source = f"roster verified {roster.get('verified_as_of')}"
     outcome: dict = {"hit": 0, "miss": 0, "no_claim": 0, "review": []}
     with conn:

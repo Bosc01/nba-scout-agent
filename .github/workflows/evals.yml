@@ -1,5 +1,5 @@
 # Manual-trigger only, deliberately: every eval player is a real Anthropic
-# API call (~$0.05-0.10 each). No cron, so this never spends money unattended.
+# API call (about $0.04 each). No cron, so this never spends money unattended.
 # Requires the ANTHROPIC_API_KEY repository secret. Runs nothing on Render.
 name: Evals
 
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: "Players to run (each ~$0.05-0.10 of API usage)"
+        description: "Players to run (each about $0.04 of API usage)"
         default: "8"
         required: true
 
@@ -26,6 +26,9 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: cd backend && python -m evals.run_evals --limit "${{ inputs.limit }}"
+      - name: Show the result file
+        if: always()
+        run: cat "$(ls backend/evals/results/*.json | tail -1)"
       - name: Publish scorecard to run summary
         if: always()
         run: cat EVALS.md >> "$GITHUB_STEP_SUMMARY"
