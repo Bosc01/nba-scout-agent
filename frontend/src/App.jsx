@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
+import saved from './data/examples.json'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
@@ -77,6 +78,20 @@ function stepLabelFromEvent(event) {
   return event.label || 'Working…'
 }
 
+// ─── saved examples ─────────────────────────────────────────────────────────
+
+const EXAMPLE_SECONDS = 4 // how long a saved run of about 30 seconds plays
+
+function exampleSlug(name) {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+}
+
+const EXAMPLE_DATE = new Date(`${saved.date.slice(0, 10)}T12:00:00`).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+})
+
 // ─── shared editorial atoms ─────────────────────────────────────────────────
 
 function MicroLabel({ children, className = '' }) {
@@ -120,6 +135,41 @@ function ProgressSteps({ steps, elapsed, playerName }) {
             >
               {step.label}
             </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+// ─── ExampleList ────────────────────────────────────────────────────────────
+
+function ExampleList({ onOpen }) {
+  return (
+    <section className="mt-12">
+      <h2 className="font-display text-2xl text-[#14181d]">Open a finished report</h2>
+      <p className="mt-1 max-w-[58ch] font-sans text-sm leading-relaxed text-[#5f6771]">
+        We picked these from real runs on {EXAMPLE_DATE}. Each one plays back the steps that the
+        agent took, sped up.
+      </p>
+      <ul className="mt-4 grid gap-x-12 sm:grid-cols-2">
+        {saved.examples.map((example) => (
+          <li key={example.name} className="border-t border-[#DBDDD6]">
+            <button
+              type="button"
+              onClick={() => onOpen(example)}
+              className="group flex w-full items-baseline justify-between gap-4 py-3 text-left"
+            >
+              <span>
+                <span className="block font-sans text-base font-semibold text-[#1f6f6f] underline decoration-[#2d8b8b]/40 underline-offset-4 group-hover:decoration-[#1f6f6f]">
+                  {example.name}
+                </span>
+                <span className="block font-sans text-sm text-[#5f6771]">{example.report.team}</span>
+              </span>
+              <span className="shrink-0 font-mono text-sm tabular-nums text-[#14181d]">
+                {formatStat(example.report.stats?.pts)} pts
+              </span>
+            </button>
           </li>
         ))}
       </ul>
@@ -453,6 +503,7 @@ export default function App() {
   const [elapsed, setElapsed] = useState(0)
   const [steps, setSteps] = useState([])
   const [report, setReport] = useState(null)
+  const [openedExample, setOpenedExample] = useState(null)
   const [error, setError] = useState(null)
   const [copied, setCopied] = useState(false)
   const didAutoRunDeepLink = useRef(false)
@@ -583,6 +634,7 @@ export default function App() {
     runRef.current = runState
 
     setLoading(true)
+    setOpenedExample(null)
     setError(null)
     setReport(null)
     setSteps([])
@@ -613,6 +665,44 @@ export default function App() {
       clearInterval(elapsedTimer)
       if (!runState.cancelled) setLoading(false)
     }
+  }
+
+  // Play back a saved run: the same steps in the same order, only faster.
+  function openExample(example) {
+    if (runRef.current) runRef.current.cancelled = true
+    const runState = { cancelled: false }
+    runRef.current = runState
+
+    setMode('scout')
+    setPlayerName(example.name)
+    setTeamOrSchool('')
+    setError(null)
+    setReport(null)
+    setOpenedExample(example)
+
+    const finish = () => {
+      if (runState.cancelled) return
+      setLoading(false)
+      setReport(example.report)
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finish()
+      return
+    }
+
+    setLoading(true)
+    setSteps([])
+    setElapsed(0)
+    // Steps that started together are shown one after the other, so they can be read.
+    const gap = (EXAMPLE_SECONDS * 1000) / (example.steps.length + 1)
+    example.steps.forEach((step, i) => {
+      setTimeout(() => {
+        if (runState.cancelled) return
+        addStepFromEvent(step, runState)
+        setElapsed(Math.round(step.t))
+      }, i * gap)
+    })
+    setTimeout(finish, example.steps.length * gap)
   }
 
   async function handleSubmit(event) {
@@ -664,6 +754,11 @@ export default function App() {
     if (typeof window !== 'undefined') window.__nbaScoutDeepLinkAutoRun = true
 
     const params = new URLSearchParams(window.location.search)
+    const example = saved.examples.find((e) => exampleSlug(e.name) === params.get('example'))
+    if (example) {
+      queueMicrotask(() => openExample(example))
+      return
+    }
     const sharedPlayer = params.get('player')
     if (!sharedPlayer || !sharedPlayer.trim()) return
 
@@ -719,7 +814,11 @@ export default function App() {
         {/* ── Scout mode ── */}
         {mode === 'scout' && (
           <>
-            <form onSubmit={handleSubmit} className="mt-10">
+            <p className="mt-8 max-w-[58ch] font-sans text-base leading-relaxed text-[#3a4148]">
+              Type a player&apos;s name. An AI agent reads live stat sites and writes a scouting report
+              in about 30 seconds.
+            </p>
+            <form onSubmit={handleSubmit} className="mt-6">
               <input
                 type="text"
                 value={playerName}
@@ -745,6 +844,8 @@ export default function App() {
                 </button>
               </div>
             </form>
+
+            {!report && !loading && <ExampleList onOpen={openExample} />}
 
             {!report && !loading && recentSearches.length > 0 && (
               <div className="mt-10">
@@ -785,10 +886,63 @@ export default function App() {
                 </section>
               )}
 
+              {report && !loading && openedExample && (
+                <p className="mb-8 max-w-[58ch] border-l-2 border-[#2d8b8b] pl-4 font-sans text-sm leading-relaxed text-[#3a4148]">
+                  This is a saved report from {EXAMPLE_DATE}, so the stats may be out of date. The agent
+                  took {Math.round(openedExample.seconds)} seconds to write it.{' '}
+                  <button
+                    type="button"
+                    onClick={() => void generateReport(openedExample.name, '')}
+                    className="font-semibold text-[#1f6f6f] underline underline-offset-4"
+                  >
+                    Run it again live
+                  </button>
+                </p>
+              )}
+
               {report && !loading && (
-                <ReportCard report={report} onShare={handleShare} copied={copied} />
+                <ReportCard
+                  report={report}
+                  onShare={openedExample ? undefined : handleShare}
+                  copied={copied}
+                  responseTime={openedExample?.seconds}
+                />
+              )}
+
+              {report && !loading && openedExample && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReport(null)
+                    setOpenedExample(null)
+                    setPlayerName('')
+                    window.scrollTo(0, 0)
+                  }}
+                  className="mt-10 h-11 rounded-[3px] border border-[#14181d] px-6 font-sans text-sm font-semibold text-[#14181d] transition-colors hover:border-[#1f6f6f] hover:text-[#1f6f6f]"
+                >
+                  See the other examples
+                </button>
               )}
             </div>
+
+            {!report && !loading && (
+              <section className="mt-2 border-t border-[#DBDDD6] pt-4">
+                <h2 className="font-display text-2xl text-[#14181d]">Can you trust it?</h2>
+                <p className="mt-1 max-w-[58ch] font-sans text-sm leading-relaxed text-[#5f6771]">
+                  In our last test on {saved.test.players} players, it reported the wrong person{' '}
+                  {saved.test.wrong_player} times and named the right team for {saved.test.team_match}{' '}
+                  of the {saved.test.players - saved.test.team_unscored} players whose current team we
+                  could confirm. It can still be wrong, so every report shows a confidence score and
+                  the pages it used.{' '}
+                  <a
+                    href="https://github.com/Bosc01/nba-scout-agent/blob/main/EVALS.md"
+                    className="font-medium text-[#1f6f6f] underline underline-offset-4"
+                  >
+                    See every test run
+                  </a>
+                </p>
+              </section>
+            )}
           </>
         )}
 

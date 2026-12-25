@@ -1,0 +1,619 @@
+{
+ "date": "2026-12-25 13:13",
+ "code_commit": "ec5c014",
+ "result_file": "backend/evals/results/2026-12-25T1313.json",
+ "test": {
+  "result_file": "backend/evals/results/2026-12-25T1307.json",
+  "players": 19,
+  "wrong_player": 0,
+  "team_match": 17,
+  "team_unscored": 2
+ },
+ "examples": [
+  {
+   "name": "AJ Dybantsa",
+   "seconds": 26.55,
+   "steps": [
+    {
+     "t": 0.0,
+     "type": "phase",
+     "label": "Checking report cache"
+    },
+    {
+     "t": 4.5,
+     "type": "tool",
+     "tool": "get_player_stats",
+     "query": null
+    },
+    {
+     "t": 4.5,
+     "type": "tool",
+     "tool": "get_college_stats",
+     "query": null
+    },
+    {
+     "t": 4.5,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "AJ Dybantsa BYU 2026-27 height weight position current team"
+    },
+    {
+     "t": 4.5,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "AJ Dybantsa scouting report strengths weaknesses stats 2026-27"
+    },
+    {
+     "t": 4.5,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "AJ Dybantsa true shooting percentage usage rate BPM PER advanced stats 2025"
+    },
+    {
+     "t": 26.5,
+     "type": "phase",
+     "label": "Writing report"
+    }
+   ],
+   "report": {
+    "player_name": "AJ Dybantsa",
+    "position": "Small Forward",
+    "age": null,
+    "team": "Washington Wizards",
+    "season": "2026-27",
+    "physical": {
+     "height": "6-9",
+     "weight": "210lb",
+     "wingspan": null
+    },
+    "stats": {
+     "pts": 17.1,
+     "reb": 7.3,
+     "ast": 3.2,
+     "fg_pct": 0.421,
+     "three_pct": 0.291,
+     "ft_pct": 0.752,
+     "fga": 14.6,
+     "fta": 4.9,
+     "games": 27,
+     "minutes": 34.5
+    },
+    "advanced": {
+     "ts_pct": 0.51,
+     "usg_pct": null,
+     "bpm": null,
+     "per": null
+    },
+    "strengths": [
+     "Dominant college scorer, 25.5 ppg at BYU on 51% shooting in 2025-26 shows elite shot-making at size.",
+     "Versatile rebounder at 6-9, averaging 7.3 boards per game as an NBA rookie small forward.",
+     "Playmaking forward, 3.7 assists per game in college, 3.2 in the NBA, showing real creation ability.",
+     "Gets to the line consistently, drawing 4.9 FTA per game this season and shooting 75.2% from the stripe."
+    ],
+    "weaknesses": [
+     "Three-point shooting a concern, 29.1% from deep this season on meaningful volume.",
+     "Field goal efficiency dipped from 51% in college to 42.1% against NBA competition."
+    ],
+    "nba_comp": {
+     "name": "Paul George",
+     "reasoning": "6-9 scoring forward who rebounds, passes, and gets to the line. Three-point consistency is the key developmental variable, just as it was early in George's career."
+    },
+    "draft_projection": null,
+    "confidence": 0.72,
+    "confidence_notes": "Pro and college stats are solid; advanced metrics and wingspan unavailable.",
+    "sources": [
+     "https://www.basketball-reference.com/players/d/dybanaj01.html",
+     "https://www.sports-reference.com/cbb/players/aj-dybantsa-1.html"
+    ],
+    "generated_at": "2026-12-25T13:11:28.883451+00:00",
+    "data_fetched_at": "2026-12-25T13:11:09.990544+00:00"
+   }
+  },
+  {
+   "name": "Cameron Boozer",
+   "seconds": 32.01,
+   "steps": [
+    {
+     "t": 0.0,
+     "type": "phase",
+     "label": "Checking report cache"
+    },
+    {
+     "t": 3.5,
+     "type": "tool",
+     "tool": "get_player_stats",
+     "query": null
+    },
+    {
+     "t": 3.5,
+     "type": "tool",
+     "tool": "get_college_stats",
+     "query": null
+    },
+    {
+     "t": 3.5,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "Cameron Boozer current team 2026-27 height weight position"
+    },
+    {
+     "t": 3.5,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "Cameron Boozer scouting report strengths weaknesses stats 2026-27"
+    },
+    {
+     "t": 3.5,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "Cameron Boozer true shooting percentage usage rate BPM PER advanced stats"
+    },
+    {
+     "t": 32.0,
+     "type": "phase",
+     "label": "Writing report"
+    }
+   ],
+   "report": {
+    "player_name": "Cameron Boozer",
+    "position": "Power Forward",
+    "age": null,
+    "team": "Memphis Grizzlies",
+    "season": "2026-27",
+    "physical": {
+     "height": "6-10",
+     "weight": "250lb",
+     "wingspan": null
+    },
+    "stats": {
+     "pts": 15.8,
+     "reb": 8.8,
+     "ast": 5.2,
+     "fg_pct": 0.413,
+     "three_pct": 0.305,
+     "ft_pct": 0.886,
+     "fga": 12.5,
+     "fta": 4.4,
+     "games": 18,
+     "minutes": 29.7
+    },
+    "advanced": {
+     "ts_pct": 0.547,
+     "usg_pct": null,
+     "bpm": null,
+     "per": null
+    },
+    "strengths": [
+     "Exceptional passer for a big, 5.2 assists per game this season is rare at the 4.",
+     "Dominant college rebounder (10.2 per game at Duke) translating to 8.8 in the NBA.",
+     "Elite free-throw shooter at 88.6%, a major weapon in late-game fouling situations.",
+     "Shot 55.6% from the field at Duke on 13.7 attempts, showing high-efficiency scoring."
+    ],
+    "weaknesses": [
+     "Three-point shooting dropped from 39.1% at Duke to 30.5% this season, consistency a concern.",
+     "Only 18 games of NBA data; field goal percentage (41.3%) suggests adjustment period.",
+     "Wingspan unknown; if average for position, rim protection upside may be limited."
+    ],
+    "nba_comp": {
+     "name": "Draymond Green",
+     "reasoning": "Both are big forwards who generate value through passing (5.2 APG) and rebounding rather than volume scoring, with playmaking as a primary weapon."
+    },
+    "draft_projection": null,
+    "confidence": 0.72,
+    "confidence_notes": "NBA and college stats are solid; advanced metrics and wingspan unavailable.",
+    "sources": [
+     "https://www.basketball-reference.com/players/b/boozeca02.html",
+     "https://www.sports-reference.com/cbb/players/cameron-boozer-3.html"
+    ],
+    "generated_at": "2026-12-25T13:10:33.998709+00:00",
+    "data_fetched_at": "2026-12-25T13:10:11.620696+00:00"
+   }
+  },
+  {
+   "name": "Darryn Peterson",
+   "seconds": 26.82,
+   "steps": [
+    {
+     "t": 0.0,
+     "type": "phase",
+     "label": "Checking report cache"
+    },
+    {
+     "t": 4.1,
+     "type": "tool",
+     "tool": "get_player_stats",
+     "query": null
+    },
+    {
+     "t": 4.1,
+     "type": "tool",
+     "tool": "get_college_stats",
+     "query": null
+    },
+    {
+     "t": 4.1,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "Darryn Peterson Kansas current team 2026-27 height weight position"
+    },
+    {
+     "t": 4.1,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "Darryn Peterson scouting report strengths weaknesses stats 2026-27"
+    },
+    {
+     "t": 4.1,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "Darryn Peterson true shooting percentage usage rate BPM PER advanced stats NBA draft"
+    },
+    {
+     "t": 26.8,
+     "type": "phase",
+     "label": "Writing report"
+    }
+   ],
+   "report": {
+    "player_name": "Darryn Peterson",
+    "position": "Shooting Guard",
+    "age": null,
+    "team": "Utah Jazz",
+    "season": "2026-27",
+    "physical": {
+     "height": "6-6",
+     "weight": "205lb",
+     "wingspan": null
+    },
+    "stats": {
+     "pts": 15.6,
+     "reb": 4.0,
+     "ast": 3.9,
+     "fg_pct": 0.41,
+     "three_pct": 0.306,
+     "ft_pct": 0.796,
+     "fga": 13.2,
+     "fta": 4.0,
+     "games": 27,
+     "minutes": 30.6
+    },
+    "advanced": {
+     "ts_pct": 0.521,
+     "usg_pct": null,
+     "bpm": null,
+     "per": null
+    },
+    "strengths": [
+     "Averaged 20.2 pts on 43.8% shooting at Kansas, proven college scorer at high volume.",
+     "38.2% from three in college on 14.8 FGA per game shows legitimate shooting range.",
+     "3.9 assists per game this season at NBA level signals real playmaking growth for a 2-guard.",
+     "79.6% from the free-throw line this season; draws contact and converts."
+    ],
+    "weaknesses": [
+     "Three-point shooting dropped to 30.6% in NBA play, college efficiency hasn't translated yet.",
+     "13.2 FGA per game at 41% overall is below average efficiency for a primary scorer.",
+     "Assist-to-turnover context and defensive metrics unavailable; defensive impact unclear."
+    ],
+    "nba_comp": {
+     "name": "Jordan Clarkson",
+     "reasoning": "Similar 6-6 scoring guard who puts up mid-range and three-point volume, attacks the line, and contributes secondary playmaking off the bench."
+    },
+    "draft_projection": null,
+    "confidence": 0.65,
+    "confidence_notes": "NBA and college stats confirmed; advanced metrics and wingspan unavailable.",
+    "sources": [
+     "https://www.basketball-reference.com/players/p/peterda02.html",
+     "https://www.sports-reference.com/cbb/players/darryn-peterson-1.html"
+    ],
+    "generated_at": "2026-12-25T13:11:55.708258+00:00",
+    "data_fetched_at": "2026-12-25T13:11:36.165791+00:00"
+   }
+  },
+  {
+   "name": "Nate Ament",
+   "seconds": 27.15,
+   "steps": [
+    {
+     "t": 0.0,
+     "type": "phase",
+     "label": "Checking report cache"
+    },
+    {
+     "t": 3.9,
+     "type": "tool",
+     "tool": "get_player_stats",
+     "query": null
+    },
+    {
+     "t": 3.9,
+     "type": "tool",
+     "tool": "get_college_stats",
+     "query": null
+    },
+    {
+     "t": 3.9,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "Nate Ament current team 2026-27 height weight position basketball"
+    },
+    {
+     "t": 3.9,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "Nate Ament scouting report strengths weaknesses stats 2026-27"
+    },
+    {
+     "t": 3.9,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "Nate Ament true shooting percentage usage rate BPM PER advanced stats"
+    },
+    {
+     "t": 27.2,
+     "type": "phase",
+     "label": "Writing report"
+    }
+   ],
+   "report": {
+    "player_name": "Nate Ament",
+    "position": "Small Forward",
+    "age": null,
+    "team": "Milwaukee Bucks",
+    "season": "2026-27",
+    "physical": {
+     "height": "6-10",
+     "weight": "207lb",
+     "wingspan": null
+    },
+    "stats": {
+     "pts": 6.9,
+     "reb": 3.1,
+     "ast": 0.7,
+     "fg_pct": 0.413,
+     "three_pct": 0.309,
+     "ft_pct": 0.788,
+     "fga": 5.5,
+     "fta": 2.0,
+     "games": 26,
+     "minutes": 19.0
+    },
+    "advanced": {
+     "ts_pct": 0.541,
+     "usg_pct": null,
+     "bpm": null,
+     "per": null
+    },
+    "strengths": [
+     "Rare size for a wing at 6-10, 207lb, projects as a switchable forward at the next level.",
+     "Draws fouls at a meaningful rate, averaging 2.0 FTA per game on just 19 minutes.",
+     "Solid free-throw shooter at 78.8%, suggesting real touch and coachable mechanics.",
+     "Posted 16.7 points and 6.3 rebounds per game at Tennessee in 2025-26, proving he can carry a load at the college level."
+    ],
+    "weaknesses": [
+     "Three-point shooting at 30.9% this season is below the threshold for a wing expected to space the floor.",
+     "Field goal percentage of 41.3% on 5.5 attempts raises shot-selection and finishing concerns.",
+     "Limited playmaking at 0.7 assists per game; not a threat to create for others."
+    ],
+    "nba_comp": {
+     "name": "Tari Eason",
+     "reasoning": "Both are long, athletic forwards with size mismatches, foul-drawing ability, and developing perimeter shooting who entered the league as energy/role contributors."
+    },
+    "draft_projection": null,
+    "confidence": 0.62,
+    "confidence_notes": "NBA and college stats confirmed; no advanced metrics or wingspan found.",
+    "sources": [
+     "https://www.basketball-reference.com/players/a/amentna01.html",
+     "https://www.sports-reference.com/cbb/players/nate-ament-1.html"
+    ],
+    "generated_at": "2026-12-25T13:12:22.860353+00:00",
+    "data_fetched_at": "2026-12-25T13:12:02.789391+00:00"
+   }
+  },
+  {
+   "name": "Jordan Pope",
+   "seconds": 27.0,
+   "steps": [
+    {
+     "t": 0.0,
+     "type": "phase",
+     "label": "Checking report cache"
+    },
+    {
+     "t": 4.4,
+     "type": "tool",
+     "tool": "get_player_stats",
+     "query": null
+    },
+    {
+     "t": 4.4,
+     "type": "tool",
+     "tool": "get_college_stats",
+     "query": null
+    },
+    {
+     "t": 4.4,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "Jordan Pope current team 2026-27 height weight position basketball"
+    },
+    {
+     "t": 4.4,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "Jordan Pope scouting report strengths weaknesses stats 2026-27"
+    },
+    {
+     "t": 4.4,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "Jordan Pope true shooting percentage usage rate BPM PER advanced stats NBA draft"
+    },
+    {
+     "t": 26.5,
+     "type": "phase",
+     "label": "Writing report"
+    }
+   ],
+   "report": {
+    "player_name": "Jordan Pope",
+    "position": "Guard",
+    "age": null,
+    "team": "Texas A&M",
+    "season": "2026-27",
+    "physical": {
+     "height": "6-1",
+     "weight": "180lb",
+     "wingspan": null
+    },
+    "stats": {
+     "pts": 13.9,
+     "reb": 1.7,
+     "ast": 2.8,
+     "fg_pct": 0.504,
+     "three_pct": 0.397,
+     "ft_pct": 0.927,
+     "fga": 8.7,
+     "fta": 3.2,
+     "games": 13,
+     "minutes": 25.2
+    },
+    "advanced": {
+     "ts_pct": 0.688,
+     "usg_pct": null,
+     "bpm": null,
+     "per": null
+    },
+    "strengths": [
+     "Elite free throw shooter at 92.7%, gets to the line 3.2 times per game",
+     "Efficient scorer, hitting 50.4% from the field on 8.7 attempts this season",
+     "Reliable three-point threat at 39.7%, a consistent weapon off movement",
+     "Proven multi-year producer: averaged 17.6 pts at Oregon St. in 2023-24"
+    ],
+    "weaknesses": [
+     "Small frame at 6-1, 180lb raises durability and defensive concerns at next level",
+     "Modest assist numbers (2.8 apg) suggest limited playmaking upside beyond scoring"
+    ],
+    "nba_comp": {
+     "name": "Shake Milton",
+     "reasoning": "Similar size, efficient mid-major scorer who shot well from three and the line, with limited creation but reliable off-ball value."
+    },
+    "draft_projection": {
+     "year": 2027,
+     "round": "Second Round",
+     "notes": "Efficient scorer with shooting pedigree, but size and creation limits cap upside."
+    },
+    "confidence": 0.52,
+    "confidence_notes": "College stats solid; no advanced metrics or web scouting data retrieved.",
+    "sources": [
+     "https://www.sports-reference.com/cbb/players/jordan-pope-1.html"
+    ],
+    "generated_at": "2026-12-25T13:10:01.455747+00:00",
+    "data_fetched_at": "2026-12-25T13:09:42.522567+00:00"
+   }
+  },
+  {
+   "name": "Cayden Boozer",
+   "seconds": 28.33,
+   "steps": [
+    {
+     "t": 0.0,
+     "type": "phase",
+     "label": "Checking report cache"
+    },
+    {
+     "t": 3.6,
+     "type": "tool",
+     "tool": "get_player_stats",
+     "query": null
+    },
+    {
+     "t": 3.6,
+     "type": "tool",
+     "tool": "get_college_stats",
+     "query": null
+    },
+    {
+     "t": 3.6,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "Cayden Boozer Duke current team 2026-27 height weight position"
+    },
+    {
+     "t": 3.6,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "Cayden Boozer Duke scouting report strengths weaknesses stats 2026-27"
+    },
+    {
+     "t": 3.6,
+     "type": "tool",
+     "tool": "web_search",
+     "query": "Cayden Boozer true shooting percentage usage rate BPM PER advanced stats"
+    },
+    {
+     "t": 28.3,
+     "type": "phase",
+     "label": "Writing report"
+    }
+   ],
+   "report": {
+    "player_name": "Cayden Boozer",
+    "position": "Guard",
+    "age": 19,
+    "team": "Duke",
+    "season": "2026-27",
+    "physical": {
+     "height": "6-4",
+     "weight": "195lb",
+     "wingspan": null
+    },
+    "stats": {
+     "pts": 9.8,
+     "reb": 4.1,
+     "ast": 4.4,
+     "fg_pct": 0.517,
+     "three_pct": 0.368,
+     "ft_pct": 0.875,
+     "fga": 6.8,
+     "fta": 2.5,
+     "games": 13,
+     "minutes": 24.5
+    },
+    "advanced": {
+     "ts_pct": 0.62,
+     "usg_pct": null,
+     "bpm": null,
+     "per": null
+    },
+    "strengths": [
+     "Efficient scorer, shooting 51.7% from the field on 6.8 attempts per game this season.",
+     "Legitimate three-point threat at 36.8%, a jump from his freshman year role.",
+     "4.4 assists per game in 24.5 minutes shows real playmaking upside for a guard his age.",
+     "87.5% from the free-throw line signals reliable touch and shooting mechanics."
+    ],
+    "weaknesses": [
+     "Limited sample of 13 games this season; freshman year (38 games, 7.7 pts) showed modest production.",
+     "Rebounding (4.1 per game) is solid but usage and role at Duke limit read on true ceiling.",
+     "Advanced metrics unavailable; hard to assess efficiency relative to competition without TS% or BPM."
+    ],
+    "nba_comp": {
+     "name": "Tyrese Haliburton",
+     "reasoning": "Both are 6-4 guards who facilitate at a high rate, shoot reliably from three, and get to the line efficiently without dominating the ball."
+    },
+    "draft_projection": {
+     "year": 2027,
+     "round": "Late First",
+     "notes": "Efficient two-year Duke guard with playmaking and shooting; pedigree and production support late first."
+    },
+    "confidence": 0.52,
+    "confidence_notes": "College stats are solid; web searches returned no scouting detail or advanced metrics.",
+    "sources": [
+     "https://www.sports-reference.com/cbb/players/cayden-boozer-1.html",
+     "https://en.m.wikipedia.org/wiki/Cayden_Boozer"
+    ],
+    "generated_at": "2026-12-25T13:11:02.331844+00:00",
+    "data_fetched_at": "2026-12-25T13:10:40.727502+00:00"
+   }
+  }
+ ]
+}

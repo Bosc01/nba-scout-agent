@@ -54,6 +54,17 @@ The two refused players count as not right. The first run showed three bugs:
 - Names with accents, such as Egor Dëmin, never matched, so the agent refused.
 - The searches still asked about the 2025-26 season and the 2026 draft.
 
+Three more runs on 25 December 2026 had 0 wrong players, and the right team for
+every player with a confirmed one: 17 of 17, 17 of 17, and 8 of 8 in a shorter
+run. In all, 108 player runs have named the wrong person 0 times.
+
+Reading those reports line by line found two more bugs, both fixed:
+
+- Of 19 reports, 12 listed a page that was not about the player. A search for
+  Jordan Pope had also returned the country Jordan. In the next run, none did.
+- The agent saw only the newest season, so an injured second-year player with
+  one game looked unproven. It now gets the earlier seasons too.
+
 One run per player is a small sample, and rosters go stale, so the scorecard
 lists every past run. Runs before 24 December 2026 also accepted an earlier
 college or team as right, and cannot be compared with these. In October, a

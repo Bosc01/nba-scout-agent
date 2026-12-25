@@ -1,0 +1,357 @@
+{
+  "date": "2026-12-25 13:13",
+  "code_commit": "ec5c014",
+  "roster_verified_as_of": "2026-12-24",
+  "summary": {
+    "players": 8,
+    "wrong_player": 0,
+    "team_match": 8,
+    "team_past": 0,
+    "team_unscored": 0,
+    "team_mismatch": 0,
+    "team_missing": 0,
+    "refused": 0,
+    "errors": 0,
+    "cost_usd": 0.33,
+    "mean_latency_s": 27.7,
+    "mean_completeness": 0.901
+  },
+  "rows": [
+    {
+      "name": "Jordan Pope",
+      "cost_usd": 0.0396,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Jordan Pope true shooting percentage usage rate BPM PER advanced stats NBA draft",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Jordan Pope current team 2026-27 height weight position basketball",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Jordan Pope scouting report strengths weaknesses stats 2026-27",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Texas A&M",
+          "season": "2026-27"
+        }
+      ],
+      "latency_s": 27.0,
+      "reported_name": "Jordan Pope",
+      "reported_team": "Texas A&M",
+      "season": "2026-27",
+      "confidence": 0.52,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Cameron Boozer",
+      "cost_usd": 0.0392,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Cameron Boozer true shooting percentage usage rate BPM PER advanced stats",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Cameron Boozer scouting report strengths weaknesses stats 2026-27",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Cameron Boozer current team 2026-27 height weight position",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Memphis Grizzlies",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Duke",
+          "season": "2025-26"
+        }
+      ],
+      "latency_s": 32.01,
+      "reported_name": "Cameron Boozer",
+      "reported_team": "Memphis Grizzlies",
+      "season": "2026-27",
+      "confidence": 0.72,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Cayden Boozer",
+      "cost_usd": 0.0413,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Cayden Boozer Duke scouting report strengths weaknesses stats 2026-27",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Cayden Boozer true shooting percentage usage rate BPM PER advanced stats",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Cayden Boozer Duke current team 2026-27 height weight position",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Duke",
+          "season": "2026-27"
+        }
+      ],
+      "latency_s": 28.33,
+      "reported_name": "Cayden Boozer",
+      "reported_team": "Duke",
+      "season": "2026-27",
+      "confidence": 0.52,
+      "completeness": 0.947,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "AJ Dybantsa",
+      "cost_usd": 0.0408,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "AJ Dybantsa scouting report strengths weaknesses stats 2026-27",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "AJ Dybantsa true shooting percentage usage rate BPM PER advanced stats 2025",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "AJ Dybantsa BYU 2026-27 height weight position current team",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Washington Wizards",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "BYU",
+          "season": "2025-26"
+        }
+      ],
+      "latency_s": 26.55,
+      "reported_name": "AJ Dybantsa",
+      "reported_team": "Washington Wizards",
+      "season": "2026-27",
+      "confidence": 0.72,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Darryn Peterson",
+      "cost_usd": 0.0397,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Darryn Peterson true shooting percentage usage rate BPM PER advanced stats NBA draft",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Darryn Peterson scouting report strengths weaknesses stats 2026-27",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Darryn Peterson Kansas current team 2026-27 height weight position",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Utah Jazz",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Kansas",
+          "season": "2025-26"
+        }
+      ],
+      "latency_s": 26.82,
+      "reported_name": "Darryn Peterson",
+      "reported_team": "Utah Jazz",
+      "season": "2026-27",
+      "confidence": 0.65,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Nate Ament",
+      "cost_usd": 0.0468,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Nate Ament scouting report strengths weaknesses stats 2026-27",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Nate Ament true shooting percentage usage rate BPM PER advanced stats",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Nate Ament current team 2026-27 height weight position basketball",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Milwaukee Bucks",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Tennessee",
+          "season": "2025-26"
+        }
+      ],
+      "latency_s": 27.15,
+      "reported_name": "Nate Ament",
+      "reported_team": "Milwaukee Bucks",
+      "season": "2026-27",
+      "confidence": 0.62,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Braden Smith",
+      "cost_usd": 0.0406,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Braden Smith true shooting percentage usage rate BPM PER advanced stats 2026-27",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Braden Smith Indiana Pacers 2026-27 height weight position",
+          "results": 4
+        },
+        {
+          "tool": "web_search",
+          "query": "Braden Smith Indiana Pacers scouting report strengths weaknesses stats 2026-27",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Indiana Pacers",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Purdue",
+          "season": "2025-26"
+        }
+      ],
+      "latency_s": 26.3,
+      "reported_name": "Braden Smith",
+      "reported_team": "Indiana Pacers",
+      "season": "2026-27",
+      "confidence": 0.62,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Xaivian Lee",
+      "cost_usd": 0.042,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Xaivian Lee scouting report strengths weaknesses stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Xaivian Lee true shooting percentage usage rate advanced stats draft projection",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Xaivian Lee current team 2026-27 height weight position basketball",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Gonzaga",
+          "season": "2026-27"
+        }
+      ],
+      "latency_s": 27.81,
+      "reported_name": "Xaivian Lee",
+      "reported_team": "Gonzaga",
+      "season": "2026-27",
+      "confidence": 0.55,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    }
+  ]
+}
