@@ -11,9 +11,10 @@ deployed service. Keep --limit small for casual runs.
 
 Scoring:
 - wrong_player (HARD FAIL): the reported name does not match the roster name.
-- team: "match" when the reported team fuzzy-matches any known alias,
-  "mismatch" when it matches none (needs human review; aliases may be stale),
-  "missing" when the report has no team.
+- team: "match" when the report names the team the player is on now, "past"
+  when it names only an earlier team, "mismatch" when it names neither,
+  "missing" when it names none, and "unscored" when the roster has no
+  confirmed current team.
 - completeness: fraction of key report fields that are non-null.
 - latency and confidence are recorded per player.
 
@@ -25,7 +26,9 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import re
 import statistics
+import subprocess
 import sys
 import time
 from datetime import UTC, datetime
@@ -74,6 +77,29 @@ def _team_verdict(aliases: list[str], reported: str | None) -> str:
     return "mismatch"
 
 
+def _names_team(names: list[str] | None, reported: str) -> bool:
+    """True when one of the names appears in the report as whole words.
+
+    Whole words, because "Texas" is not Texas A&M.
+    """
+    return any(
+        re.search(rf"(?<!\w){re.escape(name)}(?!\w)", reported, re.IGNORECASE)
+        for name in names or []
+    )
+
+
+def team_check(entry: dict, reported: str | None) -> str:
+    """Score the reported team against where the player is now."""
+    if not entry["current_team"]:
+        return "unscored"
+    text = str(reported or "").strip()
+    if not text:
+        return "missing"
+    if _names_team(entry["current_team"], text):
+        return "match"
+    return "past" if _names_team(entry["past_teams"], text) else "mismatch"
+
+
 def _completeness(report: dict) -> float:
     non_null = 0
     for path in KEY_FIELDS:
@@ -101,12 +127,45 @@ def _disable_caches() -> None:
     scout_mod.redis_cache.set_json = _write_nothing
 
 
+# USD per million tokens for claude-sonnet-4-6, from
+# https://platform.claude.com/docs/en/about-claude/pricing, read on 2026-12-24.
+PRICE_IN, PRICE_OUT = 3.0, 15.0
+
+
+def _record_calls(agent: ScoutAgent, row: dict) -> None:
+    """Keep what each run cost and what each tool said, so a bad row can be explained."""
+    row["cost_usd"] = 0.0
+    row["tools"] = []
+    create, run_tool = agent.client.messages.create, agent._run_tool_inner
+
+    async def metered_create(**kwargs):
+        response = await create(**kwargs)
+        usage = response.usage
+        cost = usage.input_tokens * PRICE_IN + usage.output_tokens * PRICE_OUT
+        row["cost_usd"] = round(row["cost_usd"] + cost / 1_000_000, 4)
+        return response
+
+    async def recorded_tool(tool_name, tool_input):
+        result = await run_tool(tool_name=tool_name, tool_input=tool_input)
+        call = {"tool": tool_name}
+        if isinstance(result, list):
+            call |= {"query": tool_input.get("query"), "results": len(result)}
+        else:
+            call |= {k: result.get(k) for k in ("status", "team", "season")}
+        row["tools"].append(call)
+        return result
+
+    agent.client.messages.create = metered_create
+    agent._run_tool_inner = recorded_tool
+
+
 async def _run_one(entry: dict) -> dict:
     name = entry["name"]
     start = time.perf_counter()
     row: dict = {"name": name}
     try:
         agent = ScoutAgent()
+        _record_calls(agent, row)
         report = await agent.generate_report(name)
         row["latency_s"] = round(time.perf_counter() - start, 2)
         row["reported_name"] = report.get("player_name")
@@ -115,7 +174,7 @@ async def _run_one(entry: dict) -> dict:
         row["confidence"] = report.get("confidence")
         row["completeness"] = _completeness(report)
         row["wrong_player"] = not _name_ok(name, report.get("player_name"))
-        row["team"] = _team_verdict(entry["team_aliases"], report.get("team"))
+        row["team"] = team_check(entry, report.get("team"))
         row["error"] = None
     except DataRefusal as exc:
         # Declining on stale or missing data is the agent working as designed.
@@ -132,6 +191,20 @@ async def _run_one(entry: dict) -> dict:
     return row
 
 
+def _team_counts(summary: dict) -> str:
+    if "team_past" not in summary:
+        return f"{summary['team_match']} / {summary['team_mismatch']} / {summary['team_missing']} (old check)"
+    keys = ("team_match", "team_past", "team_mismatch", "team_missing")
+    return " / ".join(str(summary[k]) for k in keys)
+
+
+def _commit() -> str:
+    result = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=EVALS_DIR
+    )
+    return result.stdout.strip() or "unknown"
+
+
 def _write_scoreboard(all_runs: list[dict]) -> None:
     latest = all_runs[-1]
     lines = [
@@ -140,19 +213,21 @@ def _write_scoreboard(all_runs: list[dict]) -> None:
         "Dated, reproducible identity evals for the scout agent, run with",
         "`cd backend && python -m evals.run_evals` against the ground-truth",
         "roster in `backend/evals/roster.json`. A **wrong-player** result means",
-        "the agent reported a different person than asked. A **team mismatch**",
-        "is flagged for human review (roster aliases can go stale after trades).",
+        "the agent reported a different person than asked. A team is right only if",
+        "the report names the team the player is on now. An earlier team counts as",
+        "**past**. Runs before 2026-12-24 also accepted earlier teams as right, so",
+        "their team columns cannot be compared with later ones.",
         "",
         "## Run history",
         "",
-        "| Date (UTC) | Players | Wrong player | Team match / review / missing | Refused | Errors | Mean latency | Mean completeness |",
+        "| Date (UTC) | Players | Wrong player | Team right / past / wrong / missing | Refused | Errors | Mean latency | Mean completeness |",
         "|---|---|---|---|---|---|---|---|",
     ]
     for run in all_runs:
         s = run["summary"]
         lines.append(
             f"| {run['date']} | {s['players']} | **{s['wrong_player']}** "
-            f"| {s['team_match']} / {s['team_mismatch']} / {s['team_missing']} "
+            f"| {_team_counts(s)} "
             f"| {s.get('refused', '--')} | {s['errors']} | {s['mean_latency_s']}s "
             f"| {s['mean_completeness']} |"
         )
@@ -206,10 +281,13 @@ async def main() -> int:
         "players": len(rows),
         "wrong_player": sum(1 for r in scored if r["wrong_player"]),
         "team_match": sum(1 for r in scored if r["team"] == "match"),
+        "team_past": sum(1 for r in scored if r["team"] == "past"),
+        "team_unscored": sum(1 for r in scored if r["team"] == "unscored"),
         "team_mismatch": sum(1 for r in scored if r["team"] == "mismatch"),
         "team_missing": sum(1 for r in scored if r["team"] == "missing"),
         "refused": sum(1 for r in rows if r.get("refused")),
         "errors": sum(1 for r in rows if r.get("error")),
+        "cost_usd": round(sum(r.get("cost_usd", 0) for r in rows), 4),
         "mean_latency_s": round(statistics.mean(r["latency_s"] for r in rows), 1) if rows else 0,
         "mean_completeness": round(
             statistics.mean(r["completeness"] for r in scored), 3
@@ -218,6 +296,7 @@ async def main() -> int:
 
     run_record = {
         "date": datetime.now(UTC).strftime("%Y-%m-%d %H:%M"),
+        "code_commit": _commit(),
         "roster_verified_as_of": roster.get("verified_as_of"),
         "summary": summary,
         "rows": rows,

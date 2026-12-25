@@ -11,9 +11,9 @@ from evals.resolve import apply_csv, draft_tier, main, resolve_from_roster, writ
 ROSTER = {
     "verified_as_of": "2026-09-02",
     "players": [
-        {"name": "Cameron Boozer", "team_aliases": ["Duke", "Duke Blue Devils"]},
-        {"name": "Braden Smith", "team_aliases": ["Purdue"]},
-        {"name": "Jordan Pope", "team_aliases": ["Texas", "Oregon State"]},
+        {"name": "Cameron Boozer", "current_team": ["Duke", "Duke Blue Devils"], "past_teams": []},
+        {"name": "Braden Smith", "current_team": ["Purdue"], "past_teams": []},
+        {"name": "Jordan Pope", "current_team": ["Texas"], "past_teams": ["Oregon State"]},
     ],
 }
 

@@ -1,186 +1,294 @@
 {
-  "description": "Ground-truth roster for the identity eval harness. team_aliases lists every team the player is legitimately associated with (college and pro), because scrapers may return either the latest college season or an NBA page. verified_as_of is the date the aliases were last checked by a human.",
-  "verified_as_of": "2026-09-02",
+  "description": "Ground-truth roster for the identity eval harness. current_team lists the names of the team each player is on now, and only those count as right. past_teams are earlier teams, so an out-of-date answer is told apart from a wrong one. current_team is null when no team could be confirmed, and that player's team is not scored. source is the page the current team was checked against.",
+  "verified_as_of": "2026-12-24",
   "players": [
     {
       "name": "Jordan Pope",
-      "team_aliases": [
+      "current_team": [
+        "Texas A&M",
+        "Texas A&M Aggies"
+      ],
+      "past_teams": [
         "Texas",
-        "Texas Longhorns",
         "Oregon State"
       ],
       "position_group": "G",
-      "level": "college"
+      "level": "college",
+      "source": "https://www.si.com/college/texas/basketball/former-texas-guard-jordan-pope-on-verge-of-landing-with-sec-rival"
     },
     {
       "name": "Cameron Boozer",
-      "team_aliases": [
-        "Duke",
-        "Duke Blue Devils"
+      "current_team": [
+        "Memphis Grizzlies",
+        "Grizzlies",
+        "MEM"
+      ],
+      "past_teams": [
+        "Duke"
       ],
       "position_group": "F",
-      "level": "college"
+      "level": "pro",
+      "source": "https://www.nba.com/news/2026-nba-draft-order",
+      "note": "Has a twin, Cayden Boozer, who is still at Duke."
     },
     {
       "name": "Cayden Boozer",
-      "team_aliases": [
+      "current_team": [
         "Duke",
         "Duke Blue Devils"
       ],
+      "past_teams": [],
       "position_group": "G",
-      "level": "college"
+      "level": "college",
+      "source": "https://www.si.com/college/duke/blue-devils-basketball-jon-scheyer-looks-beyond-guard-cayden-boozer-stats",
+      "note": "Has a twin, Cameron Boozer, who is in the NBA."
     },
     {
       "name": "AJ Dybantsa",
-      "team_aliases": [
+      "current_team": [
+        "Washington Wizards",
+        "Wizards",
+        "WAS"
+      ],
+      "past_teams": [
         "BYU",
-        "Brigham Young",
-        "BYU Cougars"
+        "Brigham Young"
       ],
       "position_group": "F",
-      "level": "college"
+      "level": "pro",
+      "source": "https://www.nba.com/news/2026-nba-draft-order"
     },
     {
       "name": "Darryn Peterson",
-      "team_aliases": [
-        "Kansas",
-        "Kansas Jayhawks"
+      "current_team": [
+        "Utah Jazz",
+        "Jazz",
+        "UTA"
+      ],
+      "past_teams": [
+        "Kansas"
       ],
       "position_group": "G",
-      "level": "college"
+      "level": "pro",
+      "source": "https://www.nba.com/news/2026-nba-draft-order"
     },
     {
       "name": "Nate Ament",
-      "team_aliases": [
-        "Tennessee",
-        "Tennessee Volunteers"
+      "current_team": [
+        "Milwaukee Bucks",
+        "Bucks",
+        "MIL"
+      ],
+      "past_teams": [
+        "Tennessee"
       ],
       "position_group": "F",
-      "level": "college"
+      "level": "pro",
+      "source": "https://www.nba.com/news/2026-nba-draft-order",
+      "note": "Drafted by Miami and traded to Milwaukee."
     },
     {
       "name": "Braden Smith",
-      "team_aliases": [
-        "Purdue",
-        "Purdue Boilermakers"
+      "current_team": [
+        "Indiana Pacers",
+        "Pacers",
+        "IND"
+      ],
+      "past_teams": [
+        "Purdue"
       ],
       "position_group": "G",
-      "level": "college",
-      "note": "2026-09-02 eval reported 'Indiana Pacers (Two-Way)'. Aliases predate the 2026 draft; verify and add the Pacers if correct."
+      "level": "pro",
+      "source": "https://www.nba.com/news/2026-nba-draft-order",
+      "note": "Drafted by Chicago and traded to Indiana."
     },
     {
       "name": "Xaivian Lee",
-      "team_aliases": [
+      "current_team": [
+        "Gonzaga",
+        "Gonzaga Bulldogs"
+      ],
+      "past_teams": [
         "Florida",
-        "Florida Gators",
         "Princeton"
       ],
       "position_group": "G",
-      "level": "college"
+      "level": "college",
+      "source": "https://en.wikipedia.org/wiki/Xaivian_Lee",
+      "note": "Went to camp with Cleveland, then got a fifth college season in August 2026."
     },
     {
       "name": "Tucker DeVries",
-      "team_aliases": [
-        "Indiana",
+      "current_team": null,
+      "past_teams": [
+        "Boston Celtics",
+        "Celtics",
         "Indiana Hoosiers",
+        "Indiana",
         "West Virginia",
         "Drake"
       ],
       "position_group": "F",
-      "level": "college"
+      "level": "pro",
+      "source": "https://www.cbssports.com/college-basketball/players/26777207/tucker-devries/",
+      "note": "Waived by Boston before the 2026-27 season. No current team was confirmed, so his team is not scored."
     },
     {
       "name": "Cooper Flagg",
-      "team_aliases": [
+      "current_team": [
         "Dallas Mavericks",
+        "Mavericks",
+        "DAL"
+      ],
+      "past_teams": [
         "Duke"
       ],
       "position_group": "F",
-      "level": "pro"
+      "level": "pro",
+      "source": "https://www.nba.com/news/2026-sophomores-expectations-2026-27"
     },
     {
       "name": "Dylan Harper",
-      "team_aliases": [
+      "current_team": [
         "San Antonio Spurs",
+        "Spurs",
+        "SAS"
+      ],
+      "past_teams": [
         "Rutgers"
       ],
       "position_group": "G",
-      "level": "pro"
+      "level": "pro",
+      "source": "https://www.nba.com/news/2026-sophomores-expectations-2026-27"
     },
     {
       "name": "VJ Edgecombe",
-      "team_aliases": [
+      "current_team": [
         "Philadelphia 76ers",
+        "76ers",
+        "Sixers",
+        "PHI"
+      ],
+      "past_teams": [
         "Baylor"
       ],
       "position_group": "G",
-      "level": "pro"
+      "level": "pro",
+      "source": "https://www.nba.com/news/2026-sophomores-expectations-2026-27"
     },
     {
       "name": "Kon Knueppel",
-      "team_aliases": [
+      "current_team": [
         "Charlotte Hornets",
+        "Hornets",
+        "CHO",
+        "CHA"
+      ],
+      "past_teams": [
         "Duke"
       ],
       "position_group": "G",
-      "level": "pro"
+      "level": "pro",
+      "source": "https://www.nba.com/news/2026-sophomores-expectations-2026-27"
     },
     {
       "name": "Kasparas Jakucionis",
-      "team_aliases": [
+      "current_team": [
+        "Milwaukee Bucks",
+        "Bucks",
+        "MIL"
+      ],
+      "past_teams": [
         "Miami Heat",
+        "Heat",
+        "MIA",
         "Illinois"
       ],
       "position_group": "G",
-      "level": "pro"
+      "level": "pro",
+      "source": "https://www.espn.com/nba/story/_/id/49149967/bucks-trading-giannis-antetokounmpo-bobby-portis-heat-tyler-herro-kelel-ware-jaime-jaquez-jr-kasparas-jakucionis-picks"
     },
     {
       "name": "Egor Demin",
-      "team_aliases": [
+      "current_team": [
         "Brooklyn Nets",
-        "BYU"
+        "Nets",
+        "BRK",
+        "BKN"
+      ],
+      "past_teams": [
+        "BYU",
+        "Brigham Young"
       ],
       "position_group": "G",
-      "level": "pro"
+      "level": "pro",
+      "source": "https://www.flashscore.fr/joueur/demin-egor/K4y51QEH/"
     },
     {
       "name": "Kam Jones",
-      "team_aliases": [
+      "current_team": [
+        "Milwaukee Bucks",
+        "Bucks",
+        "MIL"
+      ],
+      "past_teams": [
         "Indiana Pacers",
+        "Pacers",
+        "IND",
+        "Chicago Bulls",
+        "Bulls",
+        "CHI",
         "Marquette"
       ],
       "position_group": "G",
       "level": "pro",
-      "note": "Regression case: a 2026-08 report returned Milwaukee Bucks (wrong team, right player)."
+      "source": "https://wisconsin.gleague.nba.com/news/milwaukee-bucks-sign-kam-jones-to-two-way-contract",
+      "note": "An August 2026 report said Milwaukee Bucks and was marked wrong. It was right: he signed there on July 5, 2026."
     },
     {
       "name": "Hunter Sallis",
-      "team_aliases": [
+      "current_team": null,
+      "past_teams": [
         "Philadelphia 76ers",
+        "76ers",
+        "PHI",
+        "San Diego Clippers",
         "Wake Forest",
         "Gonzaga"
       ],
       "position_group": "G",
-      "level": "pro"
+      "level": "pro",
+      "source": "https://basketball.realgm.com/player/Hunter-Sallis/Summary/148725",
+      "note": "Free agent. No 2026-27 team was confirmed, so his team is not scored."
     },
     {
       "name": "Jalen Williams",
-      "team_aliases": [
+      "current_team": [
         "Oklahoma City Thunder",
+        "Thunder",
+        "OKC"
+      ],
+      "past_teams": [
         "Santa Clara"
       ],
       "position_group": "F",
       "level": "pro",
+      "source": "https://www.nba.com/thunder/player/1631114/jalen_williams",
       "note": "Disambiguation case: OKC also rosters Jaylin Williams; Jaylen Williams also exists."
     },
     {
       "name": "Victor Wembanyama",
-      "team_aliases": [
+      "current_team": [
         "San Antonio Spurs",
+        "Spurs",
+        "SAS"
+      ],
+      "past_teams": [
         "Metropolitans 92"
       ],
       "position_group": "C",
-      "level": "pro"
+      "level": "pro",
+      "source": "https://www.nba.com/news/10-games-watch-cooper-flagg-2026-27-season"
     }
   ]
 }

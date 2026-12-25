@@ -26,6 +26,9 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: cd backend && python -m evals.run_evals --limit "${{ inputs.limit }}"
+      - name: Show the result file
+        if: always()
+        run: cat "$(ls backend/evals/results/*.json | tail -1)"
       - name: Publish scorecard to run summary
         if: always()
         run: cat EVALS.md >> "$GITHUB_STEP_SUMMARY"
