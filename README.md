@@ -224,8 +224,8 @@ flagged because their hit rates are mostly noise.
 ## Tests
 
     cd backend && pip install -r requirements-dev.txt
-    python -m pytest tests/ -q     # 154 tests
+    python -m pytest tests/ -q     # 155 tests
     ruff check .
 
-CI runs ruff, the 154 tests, and the frontend build on every push and pull
+CI runs ruff, the 155 tests, and the frontend build on every push and pull
 request.

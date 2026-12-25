@@ -1,5 +1,10 @@
 """The limiter must count the real caller, not an address the caller wrote."""
 
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 from starlette.requests import Request
@@ -66,3 +71,15 @@ def test_a_forged_forwarded_address_does_not_reset_the_limit(monkeypatch, path, 
             headers={"CF-Connecting-IP": "203.0.113.7", "X-Forwarded-For": forged},
         )
         assert res.status_code == 429
+
+
+def test_a_visitor_hash_cannot_be_rebuilt_from_the_public_code():
+    hashes = []
+    for _ in range(2):
+        out = subprocess.run(
+            [sys.executable, "-c", "import main; print(main._hashed_distinct_id('203.0.113.9'))"],
+            capture_output=True, text=True, check=True, cwd=Path(main.__file__).parent,
+            env={k: v for k, v in os.environ.items() if k != "POSTHOG_IP_SALT"},
+        )
+        hashes.append(out.stdout.strip().splitlines()[-1])
+    assert hashes[0] != hashes[1]
