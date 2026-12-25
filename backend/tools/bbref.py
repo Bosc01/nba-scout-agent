@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import re
 import time
+import unicodedata
 from datetime import UTC, datetime
 from urllib.parse import quote_plus, urljoin, urlparse
 
@@ -111,7 +112,9 @@ def _to_int(value: str | None) -> int | None:
 
 
 def _normalize_name_tokens(name: str) -> list[str]:
-    cleaned = re.sub(r"[^a-zA-Z\s]", " ", name).lower()
+    # "Dëmin" and "Jakučionis" are typed without the accents, so drop them first.
+    plain = "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c))
+    cleaned = re.sub(r"[^a-zA-Z\s]", " ", plain).lower()
     return [t for t in cleaned.split() if t]
 
 
@@ -416,8 +419,11 @@ def _parse_meta_bio(soup: BeautifulSoup, *, team_label: str) -> tuple[
                 w_match = re.search(r"(\d{2,3}lb)", text)
                 if w_match:
                     weight = w_match.group(1)
-            if team is None and re.search(rf"\b{team_label}\s*:", text):
-                t_match = re.search(rf"\b{team_label}\s*:\s*([A-Za-z0-9\.\-\s'&]+)", text)
+            if team is None:
+                # "High School:" comes first on a college page and is not the school.
+                t_match = re.search(
+                    rf"(?<!High )\b{team_label}\s*:\s*([A-Za-z0-9\.\-\s'&]+)", text
+                )
                 if t_match:
                     team = t_match.group(1).strip()
             if team is None and team_label == "Team" and re.search(r"\bCollege\s*:", text):
@@ -598,8 +604,8 @@ async def get_college_stats(player_name: str) -> dict:
         if stats is None:
             return _failure("parse_failed", level="college", http_status=200,
                             error="players_per_game table not found; markup may have changed")
-        if team is None and stats_team is not None:
-            team = stats_team
+        # The newest row of the table knows about transfers. The bio lists every school.
+        team = stats_team or team
 
         return _build_result(
             name=name, position=position, height=height, weight=weight, team=team,
@@ -715,17 +721,20 @@ def _parse_espn_stats_tables(soup: BeautifulSoup) -> dict:
                     return col[n]
             return None
 
-        # Prefer the 2025-26 row; otherwise take the last data row.
+        # Take the newest season.
         data_rows = [
             r for r in table.find_all("tr")
             if r.find("td") and "Total" not in r.get_text()
         ]
         if not data_rows:
             continue
-        target_row = next(
-            (r for r in data_rows if "2025" in r.get_text() or "2026" in r.get_text()),
-            data_rows[-1],
-        )
+
+        def _season_start(row) -> int:
+            years = re.search(r"\b(20\d{2})\b", row.find(["th", "td"]).get_text())
+            return int(years.group(1)) if years else 0
+
+        # Reversed, so the last row wins when no row names a season.
+        target_row = max(reversed(data_rows), key=_season_start)
         cells = [td.get_text(strip=True) for td in target_row.find_all("td")]
 
         def _cell(idx: int | None) -> str | None:
