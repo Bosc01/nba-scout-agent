@@ -8,3 +8,6 @@ CREATE TABLE IF NOT EXISTS report_cache (
 
 CREATE INDEX IF NOT EXISTS idx_report_cache_player_key
 ON report_cache(player_key);
+
+-- No policies: only the secret (server) key can read or write this table.
+ALTER TABLE report_cache ENABLE ROW LEVEL SECURITY;
