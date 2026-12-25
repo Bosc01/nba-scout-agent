@@ -5,7 +5,7 @@ Usage (from backend/):
 
     python -m evals.run_evals --limit 8
 
-Cost note: every player is one real agent run (roughly $0.05-0.10 of
+Cost note: every player is one real agent run (about $0.04 of
 Anthropic API usage). There is no hosting cost: nothing here touches the
 deployed service. Keep --limit small for casual runs.
 
@@ -258,7 +258,7 @@ def _write_scoreboard(all_runs: list[dict]) -> None:
 async def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=8,
-                        help="players to run (each costs ~$0.05-0.10 of API usage)")
+                        help="players to run (each costs about $0.04 of API usage)")
     args = parser.parse_args()
 
     roster = json.loads((EVALS_DIR / "roster.json").read_text())

@@ -1,0 +1,811 @@
+{
+  "date": "2026-12-25 03:33",
+  "code_commit": "ab3b578",
+  "roster_verified_as_of": "2026-12-24",
+  "summary": {
+    "players": 19,
+    "wrong_player": 0,
+    "team_match": 11,
+    "team_past": 1,
+    "team_unscored": 2,
+    "team_mismatch": 1,
+    "team_missing": 2,
+    "refused": 2,
+    "errors": 0,
+    "cost_usd": 0.7686,
+    "mean_latency_s": 27.9,
+    "mean_completeness": 0.817
+  },
+  "rows": [
+    {
+      "name": "Jordan Pope",
+      "cost_usd": 0.039,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Jordan Pope height weight position team 2026 NBA draft Oregon",
+          "results": 8
+        },
+        {
+          "tool": "web_search",
+          "query": "Jordan Pope Oregon Ducks scouting report strengths weaknesses stats 2025-26",
+          "results": 8
+        },
+        {
+          "tool": "web_search",
+          "query": "Jordan Pope Oregon true shooting percentage usage rate BPM PER advanced stats 2025",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Freedom",
+          "season": "2026-27"
+        }
+      ],
+      "latency_s": 24.62,
+      "reported_name": "Jordan Pope",
+      "reported_team": null,
+      "season": null,
+      "confidence": 0.05,
+      "completeness": 0.211,
+      "wrong_player": false,
+      "team": "missing",
+      "error": null
+    },
+    {
+      "name": "Cameron Boozer",
+      "cost_usd": 0.0423,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Cameron Boozer scouting report strengths weaknesses stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Cameron Boozer true shooting percentage usage rate BPM PER advanced stats Duke",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Cameron Boozer height weight position team 2026 NBA draft",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Memphis Grizzlies",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Columbus",
+          "season": "2025-26"
+        }
+      ],
+      "latency_s": 35.94,
+      "reported_name": "Cameron Boozer",
+      "reported_team": "Memphis Grizzlies",
+      "season": "2026-27",
+      "confidence": 0.72,
+      "completeness": 0.947,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Cayden Boozer",
+      "cost_usd": 0.0385,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Cayden Boozer Duke scouting report strengths weaknesses stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Cayden Boozer height weight position team 2026 NBA draft Duke",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Cayden Boozer Duke true shooting percentage usage rate BPM PER advanced stats",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Columbus",
+          "season": "2026-27"
+        }
+      ],
+      "latency_s": 24.4,
+      "reported_name": "Cayden Boozer",
+      "reported_team": null,
+      "season": null,
+      "confidence": 0.0,
+      "completeness": 0.158,
+      "wrong_player": false,
+      "team": "missing",
+      "error": null
+    },
+    {
+      "name": "AJ Dybantsa",
+      "cost_usd": 0.0423,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "AJ Dybantsa scouting report strengths weaknesses stats 2025-26 BYU",
+          "results": 8
+        },
+        {
+          "tool": "web_search",
+          "query": "AJ Dybantsa true shooting percentage usage rate BPM PER advanced stats 2025-26",
+          "results": 8
+        },
+        {
+          "tool": "web_search",
+          "query": "AJ Dybantsa height weight position team 2026 NBA draft BYU",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Washington Wizards",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Saint Sebastian's",
+          "season": "2025-26"
+        }
+      ],
+      "latency_s": 26.9,
+      "reported_name": "AJ Dybantsa",
+      "reported_team": "Washington Wizards",
+      "season": "2026-27",
+      "confidence": 0.72,
+      "completeness": 0.947,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Darryn Peterson",
+      "cost_usd": 0.041,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Darryn Peterson height weight position team 2026 NBA draft",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Darryn Peterson true shooting percentage usage rate BPM PER advanced stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Darryn Peterson Kansas scouting report strengths weaknesses stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Utah Jazz",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Cuyahoga Valley Christian",
+          "season": "2025-26"
+        }
+      ],
+      "latency_s": 26.32,
+      "reported_name": "Darryn Peterson",
+      "reported_team": "Kansas",
+      "season": "2025-26",
+      "confidence": 0.45,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "past",
+      "error": null
+    },
+    {
+      "name": "Nate Ament",
+      "cost_usd": 0.0423,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Nate Ament height weight position team 2026 NBA draft",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Nate Ament scouting report strengths weaknesses stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Nate Ament true shooting percentage usage rate BPM PER advanced stats",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Milwaukee Bucks",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Highland School",
+          "season": "2025-26"
+        }
+      ],
+      "latency_s": 26.42,
+      "reported_name": "Nate Ament",
+      "reported_team": "Milwaukee Bucks",
+      "season": "2026-27",
+      "confidence": 0.55,
+      "completeness": 0.947,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Braden Smith",
+      "cost_usd": 0.0386,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Braden Smith height weight position team 2026 NBA draft",
+          "results": 4
+        },
+        {
+          "tool": "web_search",
+          "query": "Braden Smith Purdue true shooting percentage usage rate BPM PER advanced stats",
+          "results": 4
+        },
+        {
+          "tool": "web_search",
+          "query": "Braden Smith Purdue scouting report strengths weaknesses stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Indiana Pacers",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Westfield",
+          "season": "2025-26"
+        }
+      ],
+      "latency_s": 26.96,
+      "reported_name": "Braden Smith",
+      "reported_team": "Indiana Pacers",
+      "season": "2026-27",
+      "confidence": 0.55,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Xaivian Lee",
+      "cost_usd": 0.0408,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Xaivian Lee scouting report strengths weaknesses stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Xaivian Lee true shooting percentage usage rate BPM PER advanced stats",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Xaivian Lee height weight position team 2026 NBA draft",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Perkiomen School",
+          "season": "2026-27"
+        }
+      ],
+      "latency_s": 28.26,
+      "reported_name": "Xaivian Lee",
+      "reported_team": "Perkiomen School",
+      "season": "2026-27",
+      "confidence": 0.3,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "mismatch",
+      "error": null
+    },
+    {
+      "name": "Tucker DeVries",
+      "cost_usd": 0.0386,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Tucker DeVries height weight position team 2026 NBA draft",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Tucker DeVries scouting report strengths weaknesses stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Tucker DeVries true shooting percentage usage rate BPM PER advanced stats",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "parse_failed",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Waukee HS",
+          "season": "2025-26"
+        }
+      ],
+      "latency_s": 27.1,
+      "reported_name": "Tucker DeVries",
+      "reported_team": "Waukee HS",
+      "season": "2025-26",
+      "confidence": 0.35,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "unscored",
+      "error": null
+    },
+    {
+      "name": "Cooper Flagg",
+      "cost_usd": 0.0413,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Cooper Flagg true shooting percentage usage rate BPM PER advanced stats 2024-25",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Cooper Flagg height weight position Duke 2026 NBA draft",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Cooper Flagg Duke scouting report strengths weaknesses stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Dallas Mavericks",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Nokomis Regional",
+          "season": "2024-25"
+        }
+      ],
+      "latency_s": 29.07,
+      "reported_name": "Cooper Flagg",
+      "reported_team": "Dallas Mavericks",
+      "season": "2026-27",
+      "confidence": 0.72,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Dylan Harper",
+      "cost_usd": 0.0398,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Dylan Harper height weight position team 2026 NBA draft Rutgers",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Dylan Harper Rutgers scouting report strengths weaknesses stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Dylan Harper Rutgers true shooting percentage usage rate BPM PER advanced stats",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "San Antonio Spurs",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Don Bosco Prep",
+          "season": "2024-25"
+        }
+      ],
+      "latency_s": 30.38,
+      "reported_name": "Dylan Harper",
+      "reported_team": "San Antonio Spurs",
+      "season": "2026-27",
+      "confidence": 0.62,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "VJ Edgecombe",
+      "cost_usd": 0.0444,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "VJ Edgecombe scouting report strengths weaknesses stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "VJ Edgecombe true shooting percentage usage rate BPM PER advanced stats",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "VJ Edgecombe height weight position Baylor 2026 NBA draft",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Philadelphia 76ers",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        }
+      ],
+      "latency_s": 30.29,
+      "reported_name": "VJ Edgecombe",
+      "reported_team": "Philadelphia 76ers",
+      "season": "2026-27",
+      "confidence": 0.55,
+      "completeness": 0.947,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Kon Knueppel",
+      "cost_usd": 0.0406,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Kon Knueppel height weight position team 2026 NBA draft",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Kon Knueppel scouting report strengths weaknesses stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Kon Knueppel true shooting percentage usage rate BPM PER advanced stats",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Charlotte Hornets",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Wisconsin Lutheran",
+          "season": "2024-25"
+        }
+      ],
+      "latency_s": 30.01,
+      "reported_name": "Kon Knueppel",
+      "reported_team": "Charlotte Hornets",
+      "season": "2026-27",
+      "confidence": 0.55,
+      "completeness": 0.947,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Kasparas Jakucionis",
+      "cost_usd": 0.0421,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Kasparas Jakucionis height weight position Illinois 2026 NBA draft",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Kasparas Jakucionis scouting report strengths weaknesses stats 2025",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Kasparas Jakucionis true shooting percentage usage rate BPM PER advanced stats",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "FC Barcelona",
+          "season": "2024-25"
+        }
+      ],
+      "latency_s": 31.04,
+      "wrong_player": null,
+      "team": null,
+      "error": null,
+      "refused": "No report for Kasparas Jakucionis: not enough fresh data to trust one. get_college_stats data is from the 2024-25 season"
+    },
+    {
+      "name": "Egor Demin",
+      "cost_usd": 0.0407,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Egor Demin height weight position team 2026 NBA draft",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Egor Demin true shooting percentage usage rate BPM PER advanced stats",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Egor Demin scouting report strengths weaknesses stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_euroleague_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        }
+      ],
+      "latency_s": 18.1,
+      "wrong_player": null,
+      "team": null,
+      "error": null,
+      "refused": "No report for Egor Demin: not enough fresh data to trust one. no stats source returned data (tried: get_player_stats not_found, get_euroleague_stats not_found)"
+    },
+    {
+      "name": "Kam Jones",
+      "cost_usd": 0.0362,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Kam Jones height weight position team 2026 NBA draft",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Kam Jones true shooting percentage usage rate BPM PER advanced stats",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Kam Jones scouting report strengths weaknesses stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Milwaukee Bucks",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Lawrence Central",
+          "season": "2026-27"
+        }
+      ],
+      "latency_s": 26.17,
+      "reported_name": "Kam Jones",
+      "reported_team": "Milwaukee Bucks",
+      "season": "2026-27",
+      "confidence": 0.1,
+      "completeness": 0.684,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Hunter Sallis",
+      "cost_usd": 0.0401,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Hunter Sallis true shooting percentage usage rate BPM PER advanced stats",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Hunter Sallis height weight position team 2026 NBA draft",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Hunter Sallis scouting report strengths weaknesses stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "PHI",
+          "season": "2025-26"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Millard North HS",
+          "season": "2024-25"
+        }
+      ],
+      "latency_s": 29.34,
+      "reported_name": "Hunter Sallis",
+      "reported_team": "Philadelphia 76ers",
+      "season": "2025-26",
+      "confidence": 0.55,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "unscored",
+      "error": null
+    },
+    {
+      "name": "Jalen Williams",
+      "cost_usd": 0.0386,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Jalen Williams Thunder scouting report strengths weaknesses stats 2024-25",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Jalen Williams OKC Thunder height weight position 2025",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Jalen Williams OKC true shooting percentage usage rate BPM PER advanced stats 2024-25",
+          "results": 5
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Oklahoma City Thunder",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "parse_failed",
+          "team": null,
+          "season": null
+        }
+      ],
+      "latency_s": 30.25,
+      "reported_name": "Jalen Williams",
+      "reported_team": "Oklahoma City Thunder",
+      "season": "2026-27",
+      "confidence": 0.35,
+      "completeness": 0.895,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Victor Wembanyama",
+      "cost_usd": 0.0414,
+      "tools": [
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "San Antonio Spurs",
+          "season": "2026-27"
+        },
+        {
+          "tool": "web_search",
+          "query": "Victor Wembanyama scouting report strengths weaknesses stats 2025-26",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Victor Wembanyama true shooting percentage usage rate BPM PER advanced stats 2024-25",
+          "results": 5
+        },
+        {
+          "tool": "web_search",
+          "query": "Victor Wembanyama height weight position team 2025-26 NBA",
+          "results": 5
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        }
+      ],
+      "latency_s": 29.23,
+      "reported_name": "Victor Wembanyama",
+      "reported_team": "San Antonio Spurs",
+      "season": "2026-27",
+      "confidence": 0.78,
+      "completeness": 0.947,
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    }
+  ]
+}

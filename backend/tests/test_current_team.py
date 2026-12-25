@@ -101,6 +101,20 @@ async def test_the_high_school_is_not_the_college_team(load_fixture, monkeypatch
     assert result["team"] == "Texas"
 
 
+@pytest.mark.asyncio
+async def test_the_newest_season_beats_the_bio(load_fixture, monkeypatch):
+    """After a transfer, the bio can still open with the first school."""
+    html = load_fixture("sr_cbb_jordan_pope.html").replace("Schools:", "School:")
+
+    async def fake_sr_get(client, url):
+        if url.endswith("jordan-pope-1.html"):
+            return 200, html, url, "2026-10-22T00:00:00+00:00"
+        return 404, "", url, "2026-10-22T00:00:00+00:00"
+
+    monkeypatch.setattr(bbref, "_sr_get", fake_sr_get)
+    assert (await bbref.get_college_stats("Jordan Pope"))["team"] == "Texas"
+
+
 def test_a_single_school_line_is_still_read():
     meta = "<div id='meta'><p>High School: Freedom (CA)</p><p>School: Gonzaga (Men)</p></div>"
     soup = BeautifulSoup(meta, "html.parser")
