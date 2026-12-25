@@ -2,6 +2,7 @@ import asyncio
 import hashlib
 import ipaddress
 import json
+import logging
 import os
 import re
 import sys
@@ -40,6 +41,11 @@ def _clean_player_name(raw: str, field: str = "player_name") -> str:
     if _FORBIDDEN_NAME_CHARS.search(name):
         raise HTTPException(status_code=400, detail=f"{field} contains unsupported characters")
     return name
+
+logger = logging.getLogger(__name__)
+
+# Provider errors name accounts and limits, so visitors get this instead.
+FAILED = "This report could not be finished. Try again later, or open a finished report."
 
 app = FastAPI(title="NBA Scout Agent")
 app.add_middleware(
@@ -278,9 +284,10 @@ async def _run_scout_job(
     except DataRefusal as e:
         request_metrics["refused"] += 1
         jobs[job_id] = {"status": "error", "detail": str(e)}
-    except Exception as e:
+    except Exception:
         request_metrics["failed"] += 1
-        jobs[job_id] = {"status": "error", "detail": str(e)}
+        logger.exception("Scouting job failed")
+        jobs[job_id] = {"status": "error", "detail": FAILED}
 
 
 @app.post("/scout")
@@ -350,9 +357,10 @@ async def _scout_stream_response(player_name: str, request: Request, team_contex
         except DataRefusal as e:
             request_metrics["refused"] += 1
             await queue.put({"type": "error", "detail": str(e)})
-        except Exception as e:
+        except Exception:
             request_metrics["failed"] += 1
-            await queue.put({"type": "error", "detail": str(e)})
+            logger.exception("Scouting stream failed")
+            await queue.put({"type": "error", "detail": FAILED})
         finally:
             await queue.put(None)
 
@@ -441,9 +449,10 @@ async def compare(req: CompareRequest, request: Request):
     except DataRefusal as e:
         request_metrics["refused"] += 1
         raise HTTPException(status_code=422, detail=str(e))
-    except Exception as e:
+    except Exception:
         request_metrics["failed"] += 1
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Comparison failed")
+        raise HTTPException(status_code=500, detail=FAILED) from None
 
 
 @app.get("/recent")
