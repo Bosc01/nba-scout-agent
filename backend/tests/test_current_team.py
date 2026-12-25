@@ -45,6 +45,9 @@ def _page(tool, team, season, has_stats=True):
         ([_page("get_college_stats", "Texas", "2025-26")], None),
         ([_page("get_college_stats", None, "2026-27")], None),
         ([_page("get_college_stats", "Duke", "2026-27", has_stats=False)], None),
+        ([_page("get_player_stats", "2TM", "2026-27")], None),
+        ([_page("get_player_stats", "MIL", "2026-27")], None),
+        ([_page("get_college_stats", "BYU", "2026-27")], "BYU"),
         ([], None),
     ],
 )

@@ -5,6 +5,7 @@ import difflib
 import hashlib
 import json
 import os
+import re
 from collections import deque
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -114,6 +115,9 @@ def team_this_season(source_fetches: list[dict[str, Any]], now: datetime) -> str
         f["tool"]: f["team"]
         for f in source_fetches
         if f.get("has_stats") and f.get("team") and f.get("season") == season_label(now)
+        # With no team in the bio, the NBA page falls back to a code from the stats table,
+        # such as "MIL", or "2TM" after a trade. That is not where the player is now.
+        and not (f["tool"] == "get_player_stats" and re.fullmatch(r"[A-Z0-9]{2,3}", f["team"]))
     }
     return next((teams[tool] for tool in _STATS_TOOLS if tool in teams), None)
 
