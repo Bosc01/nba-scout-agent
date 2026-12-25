@@ -1,6 +1,7 @@
 """Fail closed: the agent refuses to report on stale or missing stats data,
 says why, logs and caches nothing, and never serves a stale cached report."""
 
+import asyncio
 import sqlite3
 from datetime import UTC, datetime, timedelta
 
@@ -203,3 +204,26 @@ def test_compare_returns_422_with_reason_and_counts_a_refusal(monkeypatch):
     assert "no known fetch time" in response.json()["detail"]
     assert main.request_metrics["refused"] == before["refused"] + 1
     assert main.request_metrics["failed"] == before["failed"]
+
+
+def test_a_provider_error_never_reaches_the_visitor(monkeypatch):
+    async def not_limited(_ip):
+        return False
+
+    async def crash(self, player_name, **_kwargs):
+        raise RuntimeError("Error code: 400 - request_id req_123")
+
+    monkeypatch.setattr(main, "_is_rate_limited", not_limited)
+    monkeypatch.setattr(ScoutAgent, "generate_report", crash)
+    client = TestClient(main.app)
+
+    compared = client.post(
+        "/compare", json={"player_one": "Cameron Boozer", "player_two": "AJ Dybantsa"}
+    )
+    streamed = client.post("/scout/stream", json={"player_name": "Cameron Boozer"})
+    asyncio.run(main._run_scout_job("job-1", "Cameron Boozer", "1.2.3.4"))
+
+    assert compared.status_code == 500
+    for text in (compared.text, streamed.text, main.jobs["job-1"]["detail"]):
+        assert "req_123" not in text
+        assert main.FAILED in text
