@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from agents.scout import EmptyReportError, ScoutAgent, age_today
+from agents.scout import EmptyReportError, ScoutAgent, age_today, is_another_player
 
 
 class _Block:
@@ -180,3 +180,62 @@ async def test_a_guessed_age_never_reaches_the_report():
     guess = json.dumps(_VALID_REPORT | {"age": 33})
     agent, _, _ = _stubbed_agent([_Response([_tool_use(0)]), _Response([_text(guess)])])
     assert (await agent._generate_once("Test Player"))["age"] is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("season", "usage"), [("2026-27", 0.31), ("2025-26", 0.5)])
+async def test_advanced_stats_come_from_the_page_for_the_same_season(season, usage):
+    page = {"ts_pct": 0.612, "usg_pct": 0.31, "bpm": 8.5, "per": 26.9}
+    call = _Block("tool_use", id="tu_0", name="get_player_stats", input={"player_name": "Test Player"})
+    report = json.dumps(_VALID_REPORT | {"season": season, "advanced": {"usg_pct": 0.5}})
+    agent, _, _ = _stubbed_agent([_Response([call]), _Response([_text(report)])])
+
+    async def one_stats_page(tool_name: str, tool_input: dict):
+        return {"status": "ok", "pts": 10.0, "season": "2026-27", "confidence": 1.0, "advanced": page}
+
+    agent._run_tool_inner = one_stats_page
+    assert (await agent._generate_once("Test Player"))["advanced"]["usg_pct"] == usage
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("games", "true_shooting"), [(1, None), (30, 0.5)])
+async def test_true_shooting_is_hidden_after_a_few_minutes(games, true_shooting):
+    stats = {"pts": 10.0, "fga": 10.0, "fta": 0.0, "games": games, "minutes": 20.0}
+    report = json.dumps(_VALID_REPORT | {"stats": stats})
+    agent, _, _ = _stubbed_agent([_Response([_tool_use(0)]), _Response([_text(report)])])
+    assert (await agent._generate_once("Test Player"))["advanced"]["ts_pct"] == true_shooting
+
+
+@pytest.mark.parametrize(
+    ("college_season", "another"),
+    [("2026-27", True), ("2025-26", True), ("2024-25", False), ("2027-28", False), (None, False)],
+)
+def test_a_college_season_during_an_nba_career_is_another_player(college_season, another):
+    nba = {"status": "ok", "season": "2026-27", "earlier_seasons": [{"season": "2025-26"}]}
+    assert is_another_player(nba, {"status": "ok", "season": college_season}) is another
+    assert is_another_player({"status": "not_found"}, {"status": "ok", "season": college_season}) is False
+
+
+@pytest.mark.asyncio
+async def test_nothing_from_a_namesake_reaches_the_model_or_the_report():
+    """Kam Jones of the Bucks and Kamari Jones of LIU, as found on 2026-12-26."""
+    names = ("get_player_stats", "get_college_stats")
+    calls = [_Block("tool_use", id=n, name=n, input={"player_name": "Kam Jones"}) for n in names]
+    site = "https://www.sports-reference.com/cbb/players/kamari-jones-1.html"
+    report = json.dumps(_VALID_REPORT | {"season": "2026-27", "sources": [site]})
+    agent, create_calls, _ = _stubbed_agent([_Response(calls), _Response([_text(report)])])
+
+    async def two_pages(tool_name: str, tool_input: dict):
+        if tool_name == "get_player_stats":
+            return {"status": "ok", "season": "2026-27", "team": "Milwaukee Bucks", "pts": 2.0,
+                    "confidence": 0.6, "advanced": None, "earlier_seasons": []}
+        return {"status": "ok", "season": "2026-27", "team": "LIU", "pts": 9.0, "confidence": 1.0,
+                "source_url": site, "advanced": {"ts_pct": 0.497, "per": 9.5}}
+
+    agent._run_tool_inner = two_pages
+    result = await agent._generate_once("Kam Jones")
+    assert "LIU" not in json.dumps(create_calls[1]["messages"])
+    assert result["advanced"]["per"] is None
+    assert result["sources"] == []
+    assert result["team"] == "Milwaukee Bucks"
+    assert result["confidence"] == 0.6

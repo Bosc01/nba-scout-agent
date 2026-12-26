@@ -70,7 +70,20 @@ The four 19-player runs on Sonnet 4.6 took 27.9 s to 30.5 s on average, and the 
 on Sonnet 5.5 took 19.3 s to 19.7 s, with 17 of 17 teams right each time.
 Completeness went up because the age now comes from the birth date on the
 player's page. Before that the model guessed it, and was a year off for three
-players in that Sonnet 4.6 run. In all, 165 player runs have named the wrong person 0 times.
+players in that Sonnet 4.6 run. In all, 222 player runs have named the wrong person 0 times.
+
+The scorecard also checks the writing. `backend/evals/number_check.py` finds
+every number in a report's sentences that no tool returned, so a made-up
+statistic shows up as a count and with its sentence. It cannot tell whether a
+real number is attached to the wrong thing. The three
+runs that had it, on 26 December 2026, checked 862 numbers and found 0 that no
+tool returned.
+
+Reading those three runs by hand still found two mistakes, both fixed before the
+merge. A player with one minute of play showed a PER of 100.1, so advanced stats
+are now hidden below 100 minutes. And a search for Kam Jones of the Milwaukee
+Bucks also returned the college page of Kamari Jones. A college page that shows a
+season the player spent in the NBA is now dropped before the model reads it.
 
 Reading those reports line by line found two more bugs, both fixed:
 
@@ -238,8 +251,8 @@ flagged because their hit rates are mostly noise.
 ## Tests
 
     cd backend && pip install -r requirements-dev.txt
-    python -m pytest tests/ -q     # 173 tests
+    python -m pytest tests/ -q     # 199 tests
     ruff check .
 
-CI runs ruff, the 173 tests, and the frontend build on every push and pull
+CI runs ruff, the 199 tests, and the frontend build on every push and pull
 request.

@@ -137,3 +137,30 @@ def test_birth_date_from_the_real_nba_page(load_fixture):
     assert bbref._birth_date(page) == "2006-12-21"
     college = BeautifulSoup(load_fixture("sr_cbb_jordan_pope.html"), "html.parser")
     assert bbref._birth_date(college) is None
+
+
+def test_advanced_stats_from_the_nba_table(load_fixture):
+    page = BeautifulSoup(load_fixture("bbref_advanced_cooper_flagg.html"), "html.parser")
+    assert bbref._advanced_stats(page, "advanced", "2026-27") == {
+        "ts_pct": 0.612, "usg_pct": 0.31, "bpm": 8.5, "per": 26.9,
+    }
+    # A season that the table does not have must not borrow another one.
+    assert bbref._advanced_stats(page, "advanced", "2024-25") is None
+    assert bbref._advanced_stats(page, "advanced", None) is None
+
+
+def test_advanced_stats_from_the_commented_college_table(load_fixture):
+    page = BeautifulSoup(load_fixture("sr_cbb_advanced_jordan_pope.html"), "html.parser")
+    assert bbref._advanced_stats(page, "players_advanced", "2025-26") == {
+        "ts_pct": 0.555, "usg_pct": 0.217, "bpm": 3.5, "per": 14.7,
+    }
+    other = BeautifulSoup(load_fixture("sr_cbb_jordan_pope.html"), "html.parser")
+    assert bbref._advanced_stats(other, "players_advanced", "2025-26") is None
+
+
+def test_no_advanced_stats_after_one_minute(load_fixture):
+    """Kam Jones on 2026-12-26: one minute, PER 100.1, and BPM 54.5."""
+    html = load_fixture("bbref_advanced_cooper_flagg.html").replace(">985<", ">1<")
+    page = BeautifulSoup(html, "html.parser")
+    assert bbref._advanced_stats(page, "advanced", "2026-27") is None
+    assert bbref._advanced_stats(page, "advanced", "2025-26") is not None

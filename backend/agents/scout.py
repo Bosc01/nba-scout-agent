@@ -20,6 +20,7 @@ from db import redis_cache
 from db.cache import get_cached_report, set_cached_report
 from db.prediction_log import log_report
 from tools.bbref import (
+    MIN_MINUTES_FOR_ADVANCED,
     get_college_stats,
     get_espn_college_stats,
     get_player_stats,
@@ -121,6 +122,40 @@ def team_this_season(source_fetches: list[dict[str, Any]], now: datetime) -> str
         and not (f["tool"] == "get_player_stats" and re.fullmatch(r"[A-Z0-9]{2,3}", f["team"]))
     }
     return next((teams[tool] for tool in _STATS_TOOLS if tool in teams), None)
+
+
+def advanced_for_season(
+    source_fetches: list[dict[str, Any]], season: str | None
+) -> dict[str, Any] | None:
+    """The advanced stats that belong to the season in the report. The NBA page wins."""
+    found = {
+        f["tool"]: f.get("advanced")
+        for f in source_fetches
+        if f.get("has_stats") and season and f.get("season") == season
+    }
+    # The first page decides, even without advanced stats. Never fill in from another one.
+    return next((found[tool] for tool in _STATS_TOOLS if tool in found), None)
+
+
+def is_another_player(nba: dict[str, Any], college: dict[str, Any]) -> bool:
+    """True when the college page shows a season that the player spent in the NBA.
+
+    A search for Kam Jones of the Milwaukee Bucks also finds Kamari Jones, who
+    plays in college now.
+    """
+    if nba.get("status") != "ok" or college.get("status") != "ok":
+        return False
+    seasons = [nba.get("season"), *(s.get("season") for s in nba.get("earlier_seasons") or [])]
+    seasons = [s for s in seasons if s]
+    season = college.get("season")
+    return bool(seasons and season and min(seasons) <= season <= max(seasons))
+
+
+def has_hardly_played(stats: dict[str, Any]) -> bool:
+    games, minutes = stats.get("games"), stats.get("minutes")
+    if not isinstance(games, (int, float)) or not isinstance(minutes, (int, float)):
+        return False
+    return games * minutes < MIN_MINUTES_FOR_ADVANCED
 
 
 def age_today(source_fetches: list[dict[str, Any]], now: datetime) -> int | None:
@@ -252,6 +287,7 @@ class ScoutAgent:
         self.tool_calls: list[dict[str, Any]] = []
         self._tool_stat_confidences: list[float] = []
         self.source_fetches: list[dict[str, Any]] = []
+        self._stats_pages: dict[str, dict[str, Any]] = {}
 
     def _tools(self) -> list[dict[str, Any]]:
         return [
@@ -358,7 +394,7 @@ Default batch for college/NBA players:
 2. get_college_stats
 3. web_search: '{player_name} current team <SEASON> height weight position'
 4. web_search: '{player_name} scouting report strengths weaknesses stats <SEASON>'
-5. web_search: '{player_name} true shooting percentage usage rate BPM PER advanced stats'
+5. get_wingspan
 
 For international pros, swap get_college_stats for
 get_euroleague_stats or get_fiba_profile.
@@ -377,10 +413,10 @@ Extract numbers like '39.7% on two-point field goals' or '22.7%
 from three' from article text. Do not return null fields when the
 information exists in search results.
 
-Extract advanced metrics the same way: phrases like '58.4% true
-shooting', 'usage rate of 24.1%', 'BPM of 4.2', or 'PER of 21.3'
-become advanced.ts_pct 0.584, advanced.usg_pct 0.241,
-advanced.bpm 4.2, advanced.per 21.3. Null when not found.
+get_player_stats and get_college_stats return an "advanced" object for
+the same season: true shooting, usage rate, BPM, and PER. Copy it into
+"advanced" as it is, and use it in the strengths and weaknesses where it
+says something the basic stats do not. Do not search for these.
 
 Every scraper tool result carries a "status" field. Read it before
 using the data:
@@ -714,15 +750,29 @@ Rules:
                  "season": result.get("season"),
                  "team": result.get("team"),
                  "birth_date": result.get("birth_date"),
+                 "advanced": result.get("advanced"),
                  "has_stats": tool_name in _STATS_TOOLS and result.get("status") == "ok"
                  and any(result.get(k) is not None for k in ("pts", "reb", "ast", "fg_pct"))}
             )
+        if isinstance(result, dict) and tool_name in _STATS_TOOLS:
+            self._stats_pages[tool_name] = result
         # Track scraper confidence for reports that actually carry stats, so the
         # final report's confidence can be capped by real tool evidence.
         if isinstance(result, dict) and isinstance(result.get("confidence"), (int, float)):
             if any(result.get(k) is not None for k in ("pts", "reb", "ast", "fg_pct")):
                 self._tool_stat_confidences.append(float(result["confidence"]))
         return result
+
+    def _drop_another_player(self) -> None:
+        """Empty a college page that belongs to someone else, before the model reads it."""
+        nba, college = (self._stats_pages.get(t, {}) for t in ("get_player_stats", "get_college_stats"))
+        if not is_another_player(nba, college):
+            return
+        if college.get("confidence") in self._tool_stat_confidences:
+            self._tool_stat_confidences.remove(college["confidence"])
+        self.source_fetches = [f for f in self.source_fetches if f["tool"] != "get_college_stats"]
+        college.clear()
+        college.update(status="not_found", error="the college page belongs to another player")
 
     async def _run_tool_inner(self, tool_name: str, tool_input: dict[str, Any]) -> dict[str, Any] | list[dict[str, Any]]:
         try:
@@ -859,6 +909,7 @@ Rules:
         self.tool_calls = []
         self._tool_stat_confidences = []
         self.source_fetches = []
+        self._stats_pages = {}
 
         subject = f"{player_name} ({team_context})" if team_context else player_name
         prompt = (
@@ -917,6 +968,7 @@ Rules:
                 )
             )
 
+            self._drop_another_player()
             tool_results_content: list[dict[str, Any]] = []
             for tool_use, result in zip(to_run, results):
                 if isinstance(result, list):
@@ -984,6 +1036,13 @@ Rules:
         team = team_this_season(self.source_fetches, datetime.now(UTC))
         if team and not team_context and team.lower() not in str(report.get("team") or "").lower():
             report["team"] = team
+
+        # Copied from the page, so a report never mixes seasons or invents a value.
+        advanced = advanced_for_season(self.source_fetches, report.get("season"))
+        if advanced:
+            report["advanced"] = dict(advanced)
+        elif has_hardly_played(report["stats"]):
+            report["advanced"] = dict.fromkeys(report["advanced"])
 
         # The model used to guess the age and was sometimes a year off.
         report["age"] = age_today(self.source_fetches, datetime.now(UTC))

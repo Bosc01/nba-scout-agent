@@ -34,11 +34,13 @@ import time
 from datetime import UTC, datetime
 from difflib import SequenceMatcher
 from pathlib import Path
+from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from agents import scout as scout_mod  # noqa: E402
 from agents.scout import DataRefusal, ScoutAgent  # noqa: E402
+from evals.number_check import check_numbers  # noqa: E402
 
 EVALS_DIR = Path(__file__).resolve().parent
 RESULTS_DIR = EVALS_DIR / "results"
@@ -132,7 +134,7 @@ def _disable_caches() -> None:
 PRICE_IN, PRICE_OUT = 2.0, 10.0
 
 
-def _record_calls(agent: ScoutAgent, row: dict) -> None:
+def _record_calls(agent: ScoutAgent, row: dict, tool_results: list) -> None:
     """Keep what each run cost and what each tool said, so a bad row can be explained."""
     row["cost_usd"] = 0.0
     row["tools"] = []
@@ -147,9 +149,11 @@ def _record_calls(agent: ScoutAgent, row: dict) -> None:
 
     async def recorded_tool(tool_name, tool_input):
         result = await run_tool(tool_name=tool_name, tool_input=tool_input)
+        tool_results.append(result)
         call = {"tool": tool_name}
         if isinstance(result, list):
-            call |= {"query": tool_input.get("query"), "results": len(result)}
+            sites = [urlparse(r.get("url") or "").hostname for r in result]
+            call |= {"query": tool_input.get("query"), "results": len(result), "sites": sites}
         else:
             call |= {k: result.get(k) for k in ("status", "team", "season")}
         row["tools"].append(call)
@@ -164,13 +168,14 @@ async def _run_one(entry: dict, saved: list[dict]) -> dict:
     start = time.perf_counter()
     row: dict = {"name": name}
     steps: list[dict] = []
+    tool_results: list = []
 
     async def keep_step(event: dict) -> None:
         steps.append({"t": round(time.perf_counter() - start, 1)} | event)
 
     try:
         agent = ScoutAgent()
-        _record_calls(agent, row)
+        _record_calls(agent, row, tool_results)
         report = await agent.generate_report(name, progress_cb=keep_step)
         saved.append({"name": name, "steps": steps, "report": report})
         row["latency_s"] = round(time.perf_counter() - start, 2)
@@ -179,6 +184,7 @@ async def _run_one(entry: dict, saved: list[dict]) -> dict:
         row["season"] = report.get("season")
         row["confidence"] = report.get("confidence")
         row["completeness"] = _completeness(report)
+        row["numbers_checked"], row["numbers_not_in_tools"] = check_numbers(report, tool_results)
         row["wrong_player"] = not _name_ok(name, report.get("player_name"))
         row["team"] = team_check(entry, report.get("team"))
         row["error"] = None
@@ -208,6 +214,12 @@ def _team_counts(summary: dict) -> str:
     return " / ".join(str(summary[k]) for k in keys)
 
 
+def _number_counts(summary: dict) -> str:
+    if "numbers_checked" not in summary:
+        return "--"
+    return f"{summary['numbers_not_in_tools']} of {summary['numbers_checked']}"
+
+
 def _commit() -> str:
     result = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=EVALS_DIR
@@ -228,10 +240,14 @@ def _write_scoreboard(all_runs: list[dict]) -> None:
         "**past**. Runs before 2026-12-24 also accepted earlier teams as right, so",
         "their team columns cannot be compared with later ones.",
         "",
+        "The last column counts the numbers in the written sentences that no tool",
+        "returned. A number that the model worked out itself, such as a difference",
+        "between two seasons, counts too. Single digits and years are not checked.",
+        "",
         "## Run history",
         "",
-        "| Date (UTC) | Model | Players | Wrong player | Team right / past / wrong / missing | Refused | Errors | Mean latency | Mean completeness |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Date (UTC) | Model | Players | Wrong player | Team right / past / wrong / missing | Refused | Errors | Mean latency | Mean completeness | Numbers not in the data |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for run in all_runs:
         s = run["summary"]
@@ -239,7 +255,7 @@ def _write_scoreboard(all_runs: list[dict]) -> None:
             f"| {run['date']} | {run.get('model', FIRST_MODEL)} | {s['players']} | **{s['wrong_player']}** "
             f"| {_team_counts(s)} "
             f"| {s.get('refused', '--')} | {s['errors']} | {s['mean_latency_s']}s "
-            f"| {s['mean_completeness']} |"
+            f"| {s['mean_completeness']} | {_number_counts(s)} |"
         )
     lines += [
         "",
@@ -305,6 +321,8 @@ async def main() -> int:
         "mean_completeness": round(
             statistics.mean(r["completeness"] for r in scored), 3
         ) if scored else 0,
+        "numbers_checked": sum(r["numbers_checked"] for r in scored),
+        "numbers_not_in_tools": sum(len(r["numbers_not_in_tools"]) for r in scored),
     }
 
     run_record = {
