@@ -166,6 +166,19 @@ def age_today(source_fetches: list[dict[str, Any]], now: datetime) -> int | None
     return now.year - year - ((now.month, now.day) < (month, day))
 
 
+def known_wingspan(player_name: str, saved: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The wingspan in the last saved report, in the shape of a get_wingspan result.
+
+    A wingspan does not change, and the search engine does not always answer. Only a
+    value with a source counts: get_wingspan found it and checked whose it is.
+    """
+    physical = (saved or {}).get("physical") or {}
+    wingspan, source = physical.get("wingspan"), physical.get("wingspan_source")
+    if not wingspan or not source or not names_player(player_name, saved.get("player_name")):
+        return None
+    return {"status": "ok", "wingspan": wingspan, "source_url": source}
+
+
 def _cache_is_fresh(report: dict[str, Any]) -> bool:
     fetched_at = report.get("data_fetched_at")
     if not fetched_at:
@@ -261,7 +274,8 @@ class ScoutAgent:
         self._tool_stat_confidences: list[float] = []
         self.source_fetches: list[dict[str, Any]] = []
         self._stats_pages: dict[str, dict[str, Any]] = {}
-        self._wingspan: str | None = None
+        self._wingspan: dict[str, Any] = {}
+        self._known_wingspan: dict[str, Any] | None = None
         self._subject = ""
 
     def _tools(self) -> list[dict[str, Any]]:
@@ -789,9 +803,10 @@ Rules:
                 team = str(tool_input.get("team", "")).strip()
                 self.tool_call_counts["get_wingspan"] += 1
                 self.tool_calls.append({"tool": "get_wingspan", "player_name": player_name, "team": team})
-                result = await get_wingspan(player_name=player_name, team=team)
-                self._wingspan = result.get("wingspan")
-                return result
+                self._wingspan = self._known_wingspan or await get_wingspan(
+                    player_name=player_name, team=team
+                )
+                return dict(self._wingspan)
 
             if tool_name == "get_euroleague_stats":
                 player_name = str(tool_input.get("player_name", "")).strip()
@@ -895,7 +910,7 @@ Rules:
         self._tool_stat_confidences = []
         self.source_fetches = []
         self._stats_pages = {}
-        self._wingspan = None
+        self._wingspan = {}
         self._subject = player_name
 
         subject = f"{player_name} ({team_context})" if team_context else player_name
@@ -1032,7 +1047,8 @@ Rules:
             report["advanced"] = dict.fromkeys(report["advanced"])
 
         # Only the tool checks whose wingspan it is.
-        report["physical"]["wingspan"] = self._wingspan
+        report["physical"]["wingspan"] = self._wingspan.get("wingspan")
+        report["physical"]["wingspan_source"] = self._wingspan.get("source_url")
 
         # The model used to guess the age and was sometimes a year off.
         report["age"] = age_today(self.source_fetches, datetime.now(UTC))
@@ -1088,6 +1104,9 @@ Rules:
             _report_cache[cache_key] = persisted  # warm the in-memory layer
             await redis_cache.set_json(redis_key, persisted, REDIS_TTL_SECONDS)
             return persisted
+
+        # Too old to show, but the wingspan in it still holds.
+        self._known_wingspan = known_wingspan(player_name, persisted)
 
         try:
             report = await self._generate_once(

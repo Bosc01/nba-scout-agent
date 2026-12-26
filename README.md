@@ -92,7 +92,8 @@ Yahoo answers best, so the agent asks it first. It now keeps only pages that nam
 the player and come from a site that the report may list as a source. That also
 filled in the wingspan, which had been empty in every report: 12 to 14 of 19
 players in three runs. The engine does not always answer, though: a run of 6
-players right after them found only 1. A wingspan counts only when the player's full
+players right after them found only 1. So a wingspan that was found once is kept with its
+source in the saved report, and later reports on that player reuse it. A wingspan counts only when the player's full
 name is in the same sentence or in the page's address, because one article gave
 the wingspan of Mark Williams on a page about Jalen Williams.
 
@@ -262,8 +263,8 @@ flagged because their hit rates are mostly noise.
 ## Tests
 
     cd backend && pip install -r requirements-dev.txt
-    python -m pytest tests/ -q     # 215 tests
+    python -m pytest tests/ -q     # 218 tests
     ruff check .
 
-CI runs ruff, the 215 tests, and the frontend build on every push and pull
+CI runs ruff, the 218 tests, and the frontend build on every push and pull
 request.
