@@ -1,0 +1,23 @@
+name: Wake the server
+
+# The free Render server sleeps after 15 minutes without a request. This wakes it on
+# weekday mornings, and backend/keep_awake.py keeps it awake until the evening. GitHub
+# often starts scheduled runs about 40 minutes late. It makes no model call.
+on:
+  schedule:
+    - cron: "17 13 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wake:
+    name: Open one page
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Wait until the server answers
+        run: >
+          curl -fsS --max-time 60 --retry 5 --retry-delay 20 --retry-all-errors
+          https://nba-scout-agent.onrender.com/health

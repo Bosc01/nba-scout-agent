@@ -8,6 +8,7 @@ import re
 import secrets
 import sys
 import time
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -21,6 +22,7 @@ from agents.scout import DataRefusal, ScoutAgent, validation_log
 from db import redis_cache
 from db.cache import get_cache_stats
 from db.history import get_recent_searches, record_search
+from keep_awake import keep_awake
 
 # ── Input constraints ────────────────────────────────────────────────────────
 # Unbounded player_name reached the model prompt, scraper query strings, and
@@ -48,7 +50,15 @@ logger = logging.getLogger(__name__)
 # Provider errors name accounts and limits, so visitors get this instead.
 FAILED = "This report could not be finished. Try again later, or open a finished report."
 
-app = FastAPI(title="NBA Scout Agent")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    awake = asyncio.create_task(keep_awake())
+    yield
+    awake.cancel()
+
+
+app = FastAPI(title="NBA Scout Agent", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
