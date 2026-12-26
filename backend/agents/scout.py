@@ -123,6 +123,15 @@ def team_this_season(source_fetches: list[dict[str, Any]], now: datetime) -> str
     return next((teams[tool] for tool in _STATS_TOOLS if tool in teams), None)
 
 
+def age_today(source_fetches: list[dict[str, Any]], now: datetime) -> int | None:
+    """From the birth date on the player's page. Without one the age is unknown."""
+    born = next((f["birth_date"] for f in source_fetches if f.get("birth_date")), None)
+    if born is None:
+        return None
+    year, month, day = map(int, born.split("-"))
+    return now.year - year - ((now.month, now.day) < (month, day))
+
+
 def _cache_is_fresh(report: dict[str, Any]) -> bool:
     fetched_at = report.get("data_fetched_at")
     if not fetched_at:
@@ -406,7 +415,7 @@ Use EXACTLY this schema and these field names (do not invent your own):
 {
   "player_name": string,
   "position": string | null,
-  "age": integer | null,
+  "age": null,                       // always null: the server works it out from the birth date
   "team": string | null,             // the team the player is on in <SEASON>, after any draft, trade, signing, or transfer. A college, pro, or national team, never a high school. Null only when no result names one
   "season": string | null,           // the season the stats describe, copied from the tool's "season" field (e.g. "<SEASON>")
   "physical": {
@@ -704,6 +713,7 @@ Rules:
                  "fetched_at": result["fetched_at"] if "fetched_at" in result else called_at,
                  "season": result.get("season"),
                  "team": result.get("team"),
+                 "birth_date": result.get("birth_date"),
                  "has_stats": tool_name in _STATS_TOOLS and result.get("status") == "ok"
                  and any(result.get(k) is not None for k in ("pts", "reb", "ast", "fg_pct"))}
             )
@@ -974,6 +984,9 @@ Rules:
         team = team_this_season(self.source_fetches, datetime.now(UTC))
         if team and not team_context and team.lower() not in str(report.get("team") or "").lower():
             report["team"] = team
+
+        # The model used to guess the age and was sometimes a year off.
+        report["age"] = age_today(self.source_fetches, datetime.now(UTC))
 
         # A player with NBA stats has been drafted or signed. There is nothing to project.
         if any(f["tool"] == "get_player_stats" and f.get("has_stats") for f in self.source_fetches):
