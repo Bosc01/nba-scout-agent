@@ -72,6 +72,11 @@ Completeness went up because the age now comes from the birth date on the
 player's page. Before that the model guessed it, and was a year off for three
 players in that Sonnet 4.6 run. In all, 165 player runs have named the wrong person 0 times.
 
+The scorecard also checks the writing. `backend/evals/number_check.py` finds
+every number in a report's sentences that no tool returned, so a made-up
+statistic shows up as a count and with its sentence. It cannot tell whether a
+real number is attached to the wrong thing.
+
 Reading those reports line by line found two more bugs, both fixed:
 
 - Of 19 reports, 12 listed a page that was not about the player. A search for
@@ -238,8 +243,8 @@ flagged because their hit rates are mostly noise.
 ## Tests
 
     cd backend && pip install -r requirements-dev.txt
-    python -m pytest tests/ -q     # 173 tests
+    python -m pytest tests/ -q     # 190 tests
     ruff check .
 
-CI runs ruff, the 173 tests, and the frontend build on every push and pull
+CI runs ruff, the 190 tests, and the frontend build on every push and pull
 request.

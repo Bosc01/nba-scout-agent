@@ -69,6 +69,7 @@ def _empty_result() -> dict:
         "fta": None,
         "games": None,
         "minutes": None,
+        "advanced": None,
         "source_url": None,
         "level": None,
         "earlier_seasons": [],
@@ -344,6 +345,23 @@ def _extract_stats_from_table(
     return stats, team, _row_season(candidate)
 
 
+def _advanced_stats(soup: BeautifulSoup, table_id: str, season: str | None) -> dict | None:
+    """The advanced stats for one season. None when the page has none for it."""
+    rows = [r for r in _find_season_rows(soup, [table_id]) if _row_season(r) == season]
+    if not season or not rows:
+        return None
+    row = _whole_season(rows, season)
+    usage = _to_float(_row_stat(row, "usg_pct"))
+    stats = {
+        "ts_pct": _to_float(_row_stat(row, "ts_pct")),
+        # The page writes 31.0 here, but .612 for true shooting.
+        "usg_pct": round(usage / 100, 3) if usage is not None else None,
+        "bpm": _to_float(_row_stat(row, "bpm")),
+        "per": _to_float(_row_stat(row, "per")),
+    }
+    return stats if any(v is not None for v in stats.values()) else None
+
+
 def _earlier_seasons(soup: BeautifulSoup, table_ids: list[str], newest: str | None) -> list[dict]:
     """The basics of each season before the newest one, so that a player with a history
     is not judged on one game."""
@@ -529,7 +547,10 @@ async def get_player_stats(player_name: str) -> dict:
             fetched_at=fetched_at,
             earlier_seasons=_earlier_seasons(soup, ["per_game_stats", "per_game"], season),
         )
-        return result | {"birth_date": _birth_date(soup)}
+        return result | {
+            "birth_date": _birth_date(soup),
+            "advanced": _advanced_stats(soup, "advanced", season),
+        }
     except UnsafeURLError as exc:
         return _failure("parse_failed", level="pro", error=str(exc))
     except Exception as exc:
@@ -644,12 +665,13 @@ async def get_college_stats(player_name: str) -> dict:
         # The newest row of the table knows about transfers. The bio lists every school.
         team = stats_team or team
 
-        return _build_result(
+        result = _build_result(
             name=name, position=position, height=height, weight=weight, team=team,
             season=season, stats=stats, source_url=player_url or "", level="college",
             fetched_at=fetched_at,
             earlier_seasons=_earlier_seasons(soup, ["players_per_game"], season),
         )
+        return result | {"advanced": _advanced_stats(soup, "players_advanced", season)}
     except UnsafeURLError as exc:
         return _failure("parse_failed", level="college", error=str(exc))
     except Exception as exc:

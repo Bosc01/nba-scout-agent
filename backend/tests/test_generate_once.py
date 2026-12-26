@@ -180,3 +180,18 @@ async def test_a_guessed_age_never_reaches_the_report():
     guess = json.dumps(_VALID_REPORT | {"age": 33})
     agent, _, _ = _stubbed_agent([_Response([_tool_use(0)]), _Response([_text(guess)])])
     assert (await agent._generate_once("Test Player"))["age"] is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("season", "usage"), [("2026-27", 0.31), ("2025-26", 0.5)])
+async def test_advanced_stats_come_from_the_page_for_the_same_season(season, usage):
+    page = {"ts_pct": 0.612, "usg_pct": 0.31, "bpm": 8.5, "per": 26.9}
+    call = _Block("tool_use", id="tu_0", name="get_player_stats", input={"player_name": "Test Player"})
+    report = json.dumps(_VALID_REPORT | {"season": season, "advanced": {"usg_pct": 0.5}})
+    agent, _, _ = _stubbed_agent([_Response([call]), _Response([_text(report)])])
+
+    async def one_stats_page(tool_name: str, tool_input: dict):
+        return {"status": "ok", "pts": 10.0, "season": "2026-27", "confidence": 1.0, "advanced": page}
+
+    agent._run_tool_inner = one_stats_page
+    assert (await agent._generate_once("Test Player"))["advanced"]["usg_pct"] == usage
