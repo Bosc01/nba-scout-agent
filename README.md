@@ -70,13 +70,13 @@ The four 19-player runs on Sonnet 4.6 took 27.9 s to 30.5 s on average, and the 
 on Sonnet 5.5 took 19.3 s to 19.7 s, with 17 of 17 teams right each time.
 Completeness went up because the age now comes from the birth date on the
 player's page. Before that the model guessed it, and was a year off for three
-players in that Sonnet 4.6 run. In all, 279 player runs have named the wrong person 0 times.
+players in that Sonnet 4.6 run. In all, 285 player runs have named the wrong person 0 times.
 
 The scorecard also checks the writing. `backend/evals/number_check.py` finds
 every number in a report's sentences that no tool returned, so a made-up
 statistic shows up as a count and with its sentence. It cannot tell whether a
-real number is attached to the wrong thing. The first six
-runs that had it, on 26 December 2026, checked 1,727 numbers and found 0 that no
+real number is attached to the wrong thing. The first seven
+runs that had it, on 26 December 2026, checked 1,831 numbers and found 0 that no
 tool returned.
 
 Reading the first of those runs by hand still found two mistakes, both fixed before the
@@ -91,7 +91,8 @@ insurance company. A test of seven engines with 16 searches each showed that
 Yahoo answers best, so the agent asks it first. It now keeps only pages that name
 the player and come from a site that the report may list as a source. That also
 filled in the wingspan, which had been empty in every report: 12 to 14 of 19
-players in the last three runs. A wingspan counts only when the player's full
+players in three runs. The engine does not always answer, though: a run of 6
+players right after them found only 1. A wingspan counts only when the player's full
 name is in the same sentence or in the page's address, because one article gave
 the wingspan of Mark Williams on a page about Jalen Williams.
 
