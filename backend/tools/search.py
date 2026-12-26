@@ -1,12 +1,17 @@
 from __future__ import annotations
 
 import asyncio
+import re
+import unicodedata
 from typing import Any
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, unquote
 
 import httpx
 from bs4 import BeautifulSoup
 from ddgs import DDGS
+from ddgs.exceptions import DDGSException
+
+from tools.urlguard import is_allowed_url
 
 _HEADERS = {
     "User-Agent": (
@@ -17,9 +22,68 @@ _HEADERS = {
 }
 
 
-def _run_ddgs_search(query: str, max_results: int) -> list[dict[str, Any]]:
-    with DDGS() as ddgs:
-        return list(ddgs.text(query, max_results=max_results))
+# Tested from GitHub's servers on 26 December 2026 with 16 searches for 8 players:
+# Yahoo answered 11, and 60 of its 77 results named the player. The other engines
+# answered nothing, or gave links that do not work. They stay as a quick second try,
+# because that can differ from server to server.
+_ENGINES = ("yahoo", "duckduckgo,startpage,brave")
+
+
+# The only sites that a report may use and list. The model never sees a result from
+# another site, so it cannot repeat a claim that the report does not show a source for.
+SOURCE_SITES = [
+    "basketball-reference.com",
+    "sports-reference.com",
+    "espn.com",
+    "nbadraft.net",
+    "tankathon.com",
+    "nbascoutinglive.com",
+    "realgm.com",
+    "hoopshype.com",
+    "draftexpress.com",
+    "247sports.com",
+    "rivals.com",
+    "on3.com",
+    "wikipedia.org",
+    "nba.com",
+    "euroleague.net",
+    "fiba.basketball",
+    "proballers.com",
+    "nbadraftroom.com",
+    "draftsite.com",
+    "thedraftreview.com",
+    "si.com",
+    "bleacherreport.com",
+    "theathletic.com",
+    "cbssports.com",
+    "usatoday.com",
+    "washingtonpost.com",
+    "latimes.com",
+    "nypost.com",
+    "hoopsmatic.com",
+]
+
+
+def squash(text: str) -> str:
+    """Letters and digits only, without accents: "V.J. Dëmin" becomes "vjdemin"."""
+    plain = unicodedata.normalize("NFKD", unquote(text)).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]", "", plain.lower())
+
+
+def names_player(player_name: str, *texts: Any) -> bool:
+    """True when one of the texts holds the player's full name.
+
+    A search for Jalen Williams also returns pages about Jalen Green and the name Jalen.
+    """
+    name = squash(player_name)
+    return bool(name) and any(name in squash(str(text or "")) for text in texts)
+
+
+def _run_ddgs_search(query: str, engine: str) -> list[dict[str, Any]]:
+    try:
+        return DDGS(timeout=5).text(query, backend=engine, max_results=10)
+    except DDGSException:  # also raised when there are no results
+        return []
 
 
 async def _html_fallback_search(query: str, max_results: int) -> list[dict[str, Any]]:
@@ -49,41 +113,34 @@ async def _html_fallback_search(query: str, max_results: int) -> list[dict[str, 
         return []
 
 
-async def search(query: str, max_results: int = 8) -> list[dict[str, Any]]:
+async def search(query: str, max_results: int = 8, about: str = "") -> list[dict[str, Any]]:
+    """Search the web. With `about`, keep only trusted pages that name that player."""
     if not query or max_results <= 0:
         return []
 
+    def usable(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return [
+            r for r in results
+            if r["title"] and r["url"].startswith(("http://", "https://"))
+            and (not about or (
+                is_allowed_url(r["url"], SOURCE_SITES)
+                and names_player(about, r["title"], r["url"], r["snippet"])
+            ))
+        ][:max_results]
+
     try:
         loop = asyncio.get_running_loop()
-        raw_results = await loop.run_in_executor(
-            None,
-            lambda: _run_ddgs_search(query, max_results),
-        )
-        if not raw_results:
-            await asyncio.sleep(2)
-            raw_results = await loop.run_in_executor(
-                None,
-                lambda: _run_ddgs_search(query, max_results),
-            )
-
-        parsed: list[dict[str, Any]] = []
-        for item in raw_results:
-            title = item.get("title")
-            url = item.get("href")
-            snippet = item.get("body", "")
-            if not title or not url:
-                continue
-            parsed.append(
-                {
-                    "title": title,
-                    "url": url,
-                    "snippet": snippet,
-                }
-            )
-        if not parsed:
-            parsed = await _html_fallback_search(query, max_results)
-        if not parsed:
-            print(f"Warning: web_search returned empty results after retry for query: {query}")
-        return parsed
+        for engine in _ENGINES:
+            raw = await loop.run_in_executor(None, _run_ddgs_search, query, engine)
+            found = usable([
+                {"title": r.get("title") or "", "url": r.get("href") or "", "snippet": r.get("body") or ""}
+                for r in raw
+            ])
+            if found:
+                return found
+        found = usable(await _html_fallback_search(query, 10))
+        if not found:
+            print(f"Warning: web_search found nothing usable for query: {query}")
+        return found
     except Exception:
         return []

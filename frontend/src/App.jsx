@@ -80,7 +80,7 @@ function stepLabelFromEvent(event) {
 
 // ─── saved examples ─────────────────────────────────────────────────────────
 
-const EXAMPLE_SECONDS = 4 // how long a saved run of about 30 seconds plays
+const EXAMPLE_SECONDS = 4 // how long a saved run of about 20 seconds plays
 
 function exampleSlug(name) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-')

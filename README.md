@@ -70,20 +70,30 @@ The four 19-player runs on Sonnet 4.6 took 27.9 s to 30.5 s on average, and the 
 on Sonnet 5.5 took 19.3 s to 19.7 s, with 17 of 17 teams right each time.
 Completeness went up because the age now comes from the birth date on the
 player's page. Before that the model guessed it, and was a year off for three
-players in that Sonnet 4.6 run. In all, 222 player runs have named the wrong person 0 times.
+players in that Sonnet 4.6 run. In all, 279 player runs have named the wrong person 0 times.
 
 The scorecard also checks the writing. `backend/evals/number_check.py` finds
 every number in a report's sentences that no tool returned, so a made-up
 statistic shows up as a count and with its sentence. It cannot tell whether a
-real number is attached to the wrong thing. The three
-runs that had it, on 26 December 2026, checked 862 numbers and found 0 that no
+real number is attached to the wrong thing. The first six
+runs that had it, on 26 December 2026, checked 1,727 numbers and found 0 that no
 tool returned.
 
-Reading those three runs by hand still found two mistakes, both fixed before the
+Reading the first of those runs by hand still found two mistakes, both fixed before the
 merge. A player with one minute of play showed a PER of 100.1, so advanced stats
 are now hidden below 100 minutes. And a search for Kam Jones of the Milwaukee
 Bucks also returned the college page of Kamari Jones. A college page that shows a
 season the player spent in the NBA is now dropped before the model reads it.
+
+Until then the web search was almost useless. Its package was locked to Bing,
+which matched one word of a name: a search for Victor Wembanyama returned an
+insurance company. A test of seven engines with 16 searches each showed that
+Yahoo answers best, so the agent asks it first. It now keeps only pages that name
+the player and come from a site that the report may list as a source. That also
+filled in the wingspan, which had been empty in every report: 12 to 14 of 19
+players in the last three runs. A wingspan counts only when the player's full
+name is in the same sentence or in the page's address, because one article gave
+the wingspan of Mark Williams on a page about Jalen Williams.
 
 Reading those reports line by line found two more bugs, both fixed:
 
@@ -97,7 +107,7 @@ lists every past run. Runs before 24 December 2026 also accepted an earlier
 college or team as right, and cannot be compared with these. In October, a
 live check had found the college scraper returning a different Cameron Boozer,
 from the 1994-95 season. The lookup now skips same-name players from past
-eras, but not one who plays today: a second Kam Jones, at LIU, still comes up.
+eras.
 
 The confidence score is deliberately conservative. A report that says "I am
 not sure about this" is more useful to a scout than one that sounds certain
@@ -251,8 +261,8 @@ flagged because their hit rates are mostly noise.
 ## Tests
 
     cd backend && pip install -r requirements-dev.txt
-    python -m pytest tests/ -q     # 199 tests
+    python -m pytest tests/ -q     # 215 tests
     ruff check .
 
-CI runs ruff, the 199 tests, and the frontend build on every push and pull
+CI runs ruff, the 215 tests, and the frontend build on every push and pull
 request.

@@ -30,27 +30,30 @@ between two seasons, counts too. Single digits and years are not checked.
 | 2026-12-26 09:56 | claude-sonnet-5-5 | 19 | **0** | 17 / 0 / 0 / 0 | 0 | 0 | 21.2s | 0.922 | 0 of 294 |
 | 2026-12-26 10:04 | claude-sonnet-5-5 | 19 | **0** | 17 / 0 / 0 / 0 | 0 | 0 | 18.8s | 0.928 | 0 of 281 |
 | 2026-12-26 10:11 | claude-sonnet-5-5 | 19 | **0** | 17 / 0 / 0 / 0 | 0 | 0 | 18.8s | 0.928 | 0 of 287 |
+| 2026-12-26 20:54 | claude-sonnet-5-5 | 19 | **0** | 17 / 0 / 0 / 0 | 0 | 0 | 19.6s | 0.964 | 0 of 287 |
+| 2026-12-26 21:02 | claude-sonnet-5-5 | 19 | **0** | 17 / 0 / 0 / 0 | 0 | 0 | 19.3s | 0.964 | 0 of 300 |
+| 2026-12-26 21:10 | claude-sonnet-5-5 | 19 | **0** | 17 / 0 / 0 / 0 | 0 | 0 | 19.1s | 0.961 | 0 of 278 |
 
-## Latest run detail (2026-12-26 10:11)
+## Latest run detail (2026-12-26 21:10)
 
 | Player | Reported team | Season | Team check | Confidence | Completeness | Latency |
 |---|---|---|---|---|---|---|
-| Jordan Pope | Texas A&M | 2026-27 | match | 0.5 | 0.895 | 16.88s |
-| Cameron Boozer | Memphis Grizzlies | 2026-27 | match | 0.8 | 0.947 | 22.64s |
-| Cayden Boozer | Duke | 2026-27 | match | 0.7 | 0.895 | 16.99s |
-| AJ Dybantsa | Washington Wizards | 2026-27 | match | 0.6 | 0.947 | 17.26s |
-| Darryn Peterson | Utah Jazz | 2026-27 | match | 0.7 | 0.947 | 16.77s |
-| Nate Ament | Milwaukee Bucks | 2026-27 | match | 0.7 | 0.947 | 16.91s |
-| Braden Smith | Indiana Pacers | 2026-27 | match | 0.6 | 0.947 | 22.4s |
-| Xaivian Lee | Gonzaga | 2026-27 | match | 0.6 | 0.895 | 16.99s |
-| Tucker DeVries | Indiana | 2025-26 | unscored | 0.5 | 0.895 | 16.85s |
-| Cooper Flagg | Dallas Mavericks | 2026-27 | match | 0.8 | 0.947 | 19.3s |
-| Dylan Harper | San Antonio Spurs | 2026-27 | match | 0.7 | 0.947 | 19.68s |
-| VJ Edgecombe | Philadelphia 76ers | 2026-27 | match | 0.6 | 0.947 | 19.36s |
-| Kon Knueppel | Charlotte Hornets | 2026-27 | match | 0.5 | 0.947 | 19.87s |
-| Kasparas Jakucionis | Milwaukee Bucks | 2026-27 | match | 0.6 | 0.947 | 19.63s |
-| Egor Demin | Brooklyn Nets | 2026-27 | match | 0.8 | 0.947 | 20.73s |
-| Kam Jones | Milwaukee Bucks | 2026-27 | match | 0.3 | 0.842 | 22.48s |
-| Hunter Sallis | Philadelphia 76ers | 2025-26 | unscored | 0.6 | 0.895 | 19.65s |
-| Jalen Williams | Oklahoma City Thunder | 2026-27 | match | 0.6 | 0.947 | 22.7s |
-| Victor Wembanyama | San Antonio Spurs | 2026-27 | match | 0.8 | 0.947 | 9.66s |
+| Jordan Pope | Texas A&M | 2026-27 | match | 0.55 | 0.895 | 17.35s |
+| Cameron Boozer | Memphis Grizzlies | 2026-27 | match | 0.85 | 1.0 | 23.24s |
+| Cayden Boozer | Duke | 2026-27 | match | 0.6 | 0.895 | 17.21s |
+| AJ Dybantsa | Washington Wizards | 2026-27 | match | 0.85 | 1.0 | 16.87s |
+| Darryn Peterson | Utah Jazz | 2026-27 | match | 0.85 | 1.0 | 16.88s |
+| Nate Ament | Milwaukee Bucks | 2026-27 | match | 0.8 | 1.0 | 16.91s |
+| Braden Smith | Indiana Pacers | 2026-27 | match | 0.7 | 0.947 | 23.11s |
+| Xaivian Lee | Gonzaga | 2026-27 | match | 0.6 | 0.895 | 17.32s |
+| Tucker DeVries | Maine Celtics | 2025-26 | unscored | 0.5 | 0.895 | 19.09s |
+| Cooper Flagg | Dallas Mavericks | 2026-27 | match | 0.85 | 0.947 | 19.43s |
+| Dylan Harper | San Antonio Spurs | 2026-27 | match | 0.85 | 1.0 | 20.03s |
+| VJ Edgecombe | Philadelphia 76ers | 2026-27 | match | 0.8 | 0.947 | 20.65s |
+| Kon Knueppel | Charlotte Hornets | 2026-27 | match | 0.6 | 1.0 | 19.86s |
+| Kasparas Jakucionis | Milwaukee Bucks | 2026-27 | match | 0.8 | 1.0 | 20.77s |
+| Egor Demin | Brooklyn Nets | 2026-27 | match | 0.8 | 1.0 | 19.81s |
+| Kam Jones | Milwaukee Bucks | 2026-27 | match | 0.35 | 0.895 | 21.98s |
+| Hunter Sallis | Philadelphia 76ers | 2025-26 | unscored | 0.6 | 0.947 | 20.1s |
+| Jalen Williams | Oklahoma City Thunder | 2026-27 | match | 0.7 | 1.0 | 22.88s |
+| Victor Wembanyama | San Antonio Spurs | 2026-27 | match | 0.9 | 1.0 | 8.62s |

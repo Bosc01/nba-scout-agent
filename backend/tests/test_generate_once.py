@@ -239,3 +239,27 @@ async def test_nothing_from_a_namesake_reaches_the_model_or_the_report():
     assert result["sources"] == []
     assert result["team"] == "Milwaukee Bucks"
     assert result["confidence"] == 0.6
+
+
+@pytest.mark.asyncio
+async def test_the_model_gets_the_age_and_not_the_birth_date():
+    call = _Block("tool_use", id="tu_0", name="get_player_stats", input={"player_name": "Test Player"})
+    agent, create_calls, _ = _stubbed_agent([_Response([call]), _Response([_text(json.dumps(_VALID_REPORT))])])
+
+    async def one_stats_page(tool_name: str, tool_input: dict):
+        return {"status": "ok", "pts": 10.0, "season": "2026-27", "confidence": 1.0, "birth_date": "2006-12-21"}
+
+    agent._run_tool_inner = one_stats_page
+    report = await agent._generate_once("Test Player")
+    seen_by_model = json.dumps(create_calls[1]["messages"]).replace("\\", "")
+    assert "2006-12-21" not in seen_by_model
+    assert f'"age": {report["age"]}' in seen_by_model
+
+
+@pytest.mark.asyncio
+async def test_a_player_is_never_compared_to_himself():
+    comp = {"name": "Test Player", "reasoning": "No true comparison exists."}
+    report = json.dumps(_VALID_REPORT | {"nba_comp": comp})
+    agent, _, _ = _stubbed_agent([_Response([_tool_use(0)]), _Response([_text(report)])])
+    result = await agent._generate_once("Test Player")
+    assert result["nba_comp"] == {"name": None, "reasoning": "No true comparison exists."}
