@@ -129,11 +129,26 @@ def advanced_for_season(
 ) -> dict[str, Any] | None:
     """The advanced stats that belong to the season in the report. The NBA page wins."""
     found = {
-        f["tool"]: f["advanced"]
+        f["tool"]: f.get("advanced")
         for f in source_fetches
-        if f.get("advanced") and season and f.get("season") == season
+        if f.get("has_stats") and season and f.get("season") == season
     }
+    # The first page decides, even without advanced stats. Never fill in from another one.
     return next((found[tool] for tool in _STATS_TOOLS if tool in found), None)
+
+
+def is_another_player(nba: dict[str, Any], college: dict[str, Any]) -> bool:
+    """True when the college page shows a season that the player spent in the NBA.
+
+    A search for Kam Jones of the Milwaukee Bucks also finds Kamari Jones, who
+    plays in college now.
+    """
+    if nba.get("status") != "ok" or college.get("status") != "ok":
+        return False
+    seasons = [nba.get("season"), *(s.get("season") for s in nba.get("earlier_seasons") or [])]
+    seasons = [s for s in seasons if s]
+    season = college.get("season")
+    return bool(seasons and season and min(seasons) <= season <= max(seasons))
 
 
 def has_hardly_played(stats: dict[str, Any]) -> bool:
@@ -272,6 +287,7 @@ class ScoutAgent:
         self.tool_calls: list[dict[str, Any]] = []
         self._tool_stat_confidences: list[float] = []
         self.source_fetches: list[dict[str, Any]] = []
+        self._stats_pages: dict[str, dict[str, Any]] = {}
 
     def _tools(self) -> list[dict[str, Any]]:
         return [
@@ -738,12 +754,25 @@ Rules:
                  "has_stats": tool_name in _STATS_TOOLS and result.get("status") == "ok"
                  and any(result.get(k) is not None for k in ("pts", "reb", "ast", "fg_pct"))}
             )
+        if isinstance(result, dict) and tool_name in _STATS_TOOLS:
+            self._stats_pages[tool_name] = result
         # Track scraper confidence for reports that actually carry stats, so the
         # final report's confidence can be capped by real tool evidence.
         if isinstance(result, dict) and isinstance(result.get("confidence"), (int, float)):
             if any(result.get(k) is not None for k in ("pts", "reb", "ast", "fg_pct")):
                 self._tool_stat_confidences.append(float(result["confidence"]))
         return result
+
+    def _drop_another_player(self) -> None:
+        """Empty a college page that belongs to someone else, before the model reads it."""
+        nba, college = (self._stats_pages.get(t, {}) for t in ("get_player_stats", "get_college_stats"))
+        if not is_another_player(nba, college):
+            return
+        if college.get("confidence") in self._tool_stat_confidences:
+            self._tool_stat_confidences.remove(college["confidence"])
+        self.source_fetches = [f for f in self.source_fetches if f["tool"] != "get_college_stats"]
+        college.clear()
+        college.update(status="not_found", error="the college page belongs to another player")
 
     async def _run_tool_inner(self, tool_name: str, tool_input: dict[str, Any]) -> dict[str, Any] | list[dict[str, Any]]:
         try:
@@ -880,6 +909,7 @@ Rules:
         self.tool_calls = []
         self._tool_stat_confidences = []
         self.source_fetches = []
+        self._stats_pages = {}
 
         subject = f"{player_name} ({team_context})" if team_context else player_name
         prompt = (
@@ -938,6 +968,7 @@ Rules:
                 )
             )
 
+            self._drop_another_player()
             tool_results_content: list[dict[str, Any]] = []
             for tool_use, result in zip(to_run, results):
                 if isinstance(result, list):
