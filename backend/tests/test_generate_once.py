@@ -137,3 +137,30 @@ async def test_a_player_already_in_the_nba_gets_no_draft_projection(tool, projec
 
     agent._run_tool_inner = one_stats_page
     assert bool((await agent._generate_once("Test Player"))["draft_projection"]) is projected
+
+
+@pytest.mark.asyncio
+async def test_thinking_goes_back_to_the_model_unchanged():
+    thinking = _Block("thinking", thinking="", signature="abc")
+    hidden = _Block("redacted_thinking", data="xyz")
+    agent, create_calls, _ = _stubbed_agent(
+        [
+            _Response([thinking, hidden, _tool_use(0)]),
+            _Response([thinking, _text(json.dumps(_VALID_REPORT))]),
+        ]
+    )
+    report = await agent._generate_once("Test Player")
+
+    sent_back = create_calls[1]["messages"][1]["content"]
+    assert sent_back[0] == {"type": "thinking", "thinking": "", "signature": "abc"}
+    assert sent_back[1] == {"type": "redacted_thinking", "data": "xyz"}
+    assert sent_back[2]["type"] == "tool_use"
+    assert report["player_name"] == "Test Player"
+
+
+@pytest.mark.asyncio
+async def test_no_setting_that_this_model_rejects():
+    agent, create_calls, _ = _stubbed_agent([_Response([_text(json.dumps(_VALID_REPORT))])])
+    await agent._generate_once("Test Player")
+    assert not {"temperature", "top_p", "top_k"} & set(create_calls[0])
+    assert create_calls[0]["thinking"] == {"type": "between_tools"}
