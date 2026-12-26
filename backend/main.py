@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import re
+import secrets
 import sys
 import time
 from datetime import UTC, datetime
@@ -102,8 +103,9 @@ def _field_completeness(report: dict) -> float:
 
 
 # Raw client IPs are personal data; PostHog gets a salted hash that still
-# distinguishes users without storing the address itself.
-_IP_HASH_SALT = os.getenv("POSTHOG_IP_SALT", "nbascout-ip-salt")
+# distinguishes users without storing the address itself. The salt has to be
+# secret: with a known one, every IPv4 address can be hashed and compared.
+_IP_HASH_SALT = os.getenv("POSTHOG_IP_SALT") or secrets.token_hex(16)
 
 
 def _hashed_distinct_id(client_ip: str) -> str:
