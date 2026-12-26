@@ -426,13 +426,13 @@ Use EXACTLY this schema and these field names (do not invent your own):
 {
   "player_name": string,
   "position": string | null,
-  "age": null,                       // always null: the server works it out from the birth date
+  "age": integer | null,             // copied from get_player_stats; else null
   "team": string | null,             // the team the player is on in <SEASON>, after any draft, trade, signing, or transfer. A college, pro, or national team, never a high school. Null only when no result names one
   "season": string | null,           // the season the stats describe, copied from the tool's "season" field (e.g. "<SEASON>")
   "physical": {
     "height": string | null,    // e.g. "6-9" — copy from get_player_stats.height
     "weight": string | null,    // e.g. "205lb" — copy from get_player_stats.weight
-    "wingspan": null            // always null: the server copies it from get_wingspan
+    "wingspan": string | null   // copied from get_wingspan; else null
   },
   "stats": {
     "pts": number | null,        // from get_player_stats.pts (per game)
