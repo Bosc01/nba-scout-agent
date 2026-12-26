@@ -816,7 +816,7 @@ export default function App() {
           <>
             <p className="mt-8 max-w-[58ch] font-sans text-base leading-relaxed text-[#3a4148]">
               Type a player&apos;s name. An AI agent reads live stat sites and writes a scouting report
-              in about 30 seconds.
+              in about 20 seconds.
             </p>
             <form onSubmit={handleSubmit} className="mt-6">
               <input
