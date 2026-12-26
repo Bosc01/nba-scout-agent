@@ -702,6 +702,8 @@ Rules:
             report["draft_projection"] = {"year": draft_year, "round": draft_round, "notes": draft_notes}
         report["strengths"] = [self._no_em_dash(str(item)) for item in raw.get("strengths", []) if isinstance(item, str)]
         report["weaknesses"] = [self._no_em_dash(str(item)) for item in raw.get("weaknesses", []) if isinstance(item, str)]
+        if names_player(report["player_name"], report["nba_comp"].get("name")):
+            report["nba_comp"]["name"] = None  # a player is not his own comparison
         report["nba_comp"]["reasoning"] = self._no_em_dash(report["nba_comp"].get("reasoning"))
         report["confidence_notes"] = self._no_em_dash(report.get("confidence_notes"))
         if isinstance(report.get("draft_projection"), dict):
@@ -742,6 +744,10 @@ Rules:
             )
         if isinstance(result, dict) and tool_name in _STATS_TOOLS:
             self._stats_pages[tool_name] = result
+        # The model gets the age, not the date. It was a year off when it did the math itself.
+        if isinstance(result, dict) and result.get("birth_date"):
+            result["age"] = age_today([result], datetime.now(UTC))
+            del result["birth_date"]
         # Track scraper confidence for reports that actually carry stats, so the
         # final report's confidence can be capped by real tool evidence.
         if isinstance(result, dict) and isinstance(result.get("confidence"), (int, float)):
