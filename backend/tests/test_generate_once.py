@@ -195,3 +195,12 @@ async def test_advanced_stats_come_from_the_page_for_the_same_season(season, usa
 
     agent._run_tool_inner = one_stats_page
     assert (await agent._generate_once("Test Player"))["advanced"]["usg_pct"] == usage
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("games", "true_shooting"), [(1, None), (30, 0.5)])
+async def test_true_shooting_is_hidden_after_a_few_minutes(games, true_shooting):
+    stats = {"pts": 10.0, "fga": 10.0, "fta": 0.0, "games": games, "minutes": 20.0}
+    report = json.dumps(_VALID_REPORT | {"stats": stats})
+    agent, _, _ = _stubbed_agent([_Response([_tool_use(0)]), _Response([_text(report)])])
+    assert (await agent._generate_once("Test Player"))["advanced"]["ts_pct"] == true_shooting

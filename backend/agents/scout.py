@@ -20,6 +20,7 @@ from db import redis_cache
 from db.cache import get_cached_report, set_cached_report
 from db.prediction_log import log_report
 from tools.bbref import (
+    MIN_MINUTES_FOR_ADVANCED,
     get_college_stats,
     get_espn_college_stats,
     get_player_stats,
@@ -133,6 +134,13 @@ def advanced_for_season(
         if f.get("advanced") and season and f.get("season") == season
     }
     return next((found[tool] for tool in _STATS_TOOLS if tool in found), None)
+
+
+def has_hardly_played(stats: dict[str, Any]) -> bool:
+    games, minutes = stats.get("games"), stats.get("minutes")
+    if not isinstance(games, (int, float)) or not isinstance(minutes, (int, float)):
+        return False
+    return games * minutes < MIN_MINUTES_FOR_ADVANCED
 
 
 def age_today(source_fetches: list[dict[str, Any]], now: datetime) -> int | None:
@@ -1002,6 +1010,8 @@ Rules:
         advanced = advanced_for_season(self.source_fetches, report.get("season"))
         if advanced:
             report["advanced"] = dict(advanced)
+        elif has_hardly_played(report["stats"]):
+            report["advanced"] = dict.fromkeys(report["advanced"])
 
         # The model used to guess the age and was sometimes a year off.
         report["age"] = age_today(self.source_fetches, datetime.now(UTC))

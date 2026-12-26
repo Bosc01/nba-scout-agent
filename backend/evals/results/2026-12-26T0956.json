@@ -1,0 +1,1229 @@
+{
+  "date": "2026-12-26 09:56",
+  "code_commit": "bc77b6c",
+  "model": "claude-sonnet-5-5",
+  "roster_verified_as_of": "2026-12-24",
+  "summary": {
+    "players": 19,
+    "wrong_player": 0,
+    "team_match": 17,
+    "team_past": 0,
+    "team_unscored": 2,
+    "team_mismatch": 0,
+    "team_missing": 0,
+    "refused": 0,
+    "errors": 0,
+    "cost_usd": 0.6871,
+    "mean_latency_s": 21.2,
+    "mean_completeness": 0.922,
+    "numbers_checked": 294,
+    "numbers_not_in_tools": 0
+  },
+  "rows": [
+    {
+      "name": "Jordan Pope",
+      "cost_usd": 0.0307,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Jordan Pope scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "en.wikipedia.org",
+            "www.nike.com",
+            "www.nike.com",
+            "www.footlocker.ca",
+            "www.jordanvillage.ca"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Jordan Pope current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "en.wikipedia.org",
+            "www.nike.com",
+            "www.nike.com",
+            "www.footlocker.ca",
+            "www.jordanvillage.ca"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Texas A&M",
+          "season": "2026-27"
+        }
+      ],
+      "latency_s": 17.17,
+      "reported_name": "Jordan Pope",
+      "reported_team": "Texas A&M",
+      "season": "2026-27",
+      "confidence": 0.55,
+      "completeness": 0.895,
+      "numbers_checked": 17,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Cameron Boozer",
+      "cost_usd": 0.0306,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Cameron Boozer current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "www.cameronfuneralhomes.com",
+            "en.wikipedia.org",
+            "www.slb.com",
+            "en.wikipedia.org",
+            "www.imdb.com"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Cameron Boozer scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "www.cameronfuneralhomes.com",
+            "en.wikipedia.org",
+            "www.slb.com",
+            "en.wikipedia.org",
+            "www.imdb.com"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Memphis Grizzlies",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Duke",
+          "season": "2025-26"
+        }
+      ],
+      "latency_s": 22.67,
+      "reported_name": "Cameron Boozer",
+      "reported_team": "Memphis Grizzlies",
+      "season": "2026-27",
+      "confidence": 0.7,
+      "completeness": 0.947,
+      "numbers_checked": 15,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Cayden Boozer",
+      "cost_usd": 0.0323,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Cayden Boozer current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "www.jeuxvideo.com",
+            "www.jeuxvideo.com",
+            "www.zhihu.com",
+            "www.zhihu.com",
+            "forum.spaziogames.it"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Cayden Boozer scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "www.yelp.ca",
+            "www.yelp.ca",
+            "www.flowerchix.com",
+            "www.yelp.com",
+            "threebestrated.ca"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Duke",
+          "season": "2026-27"
+        }
+      ],
+      "latency_s": 16.55,
+      "reported_name": "Cayden Boozer",
+      "reported_team": "Duke",
+      "season": "2026-27",
+      "confidence": 0.5,
+      "completeness": 0.895,
+      "numbers_checked": 17,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "AJ Dybantsa",
+      "cost_usd": 0.0309,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "AJ Dybantsa current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "www.ajsports.ca",
+            "www.animaljam.com",
+            "www.aljazeera.com",
+            "en.wikipedia.org",
+            "www.aljazeera.com"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "AJ Dybantsa scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "www.ajsports.ca",
+            "www.animaljam.com",
+            "www.aljazeera.com",
+            "en.wikipedia.org",
+            "www.aljazeera.com"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Washington Wizards",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "BYU",
+          "season": "2025-26"
+        }
+      ],
+      "latency_s": 17.03,
+      "reported_name": "AJ Dybantsa",
+      "reported_team": "Washington Wizards",
+      "season": "2026-27",
+      "confidence": 0.8,
+      "completeness": 0.947,
+      "numbers_checked": 15,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Darryn Peterson",
+      "cost_usd": 0.0324,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Darryn Peterson current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "www.youtube.com",
+            "support.google.com",
+            "support.google.com",
+            "www.zhihu.com",
+            "support.google.com"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Darryn Peterson scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "www.zhihu.com",
+            "stackoverflow.com",
+            "stackoverflow.com",
+            "www.zhihu.com",
+            "stackoverflow.com"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Utah Jazz",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Kansas",
+          "season": "2025-26"
+        }
+      ],
+      "latency_s": 16.37,
+      "reported_name": "Darryn Peterson",
+      "reported_team": "Utah Jazz",
+      "season": "2026-27",
+      "confidence": 0.6,
+      "completeness": 0.947,
+      "numbers_checked": 16,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Nate Ament",
+      "cost_usd": 0.0331,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Nate Ament scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "www.nate.com",
+            "home.mail.nate.com",
+            "nateonweb.nate.com",
+            "natex.org",
+            "news.nate.com"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Nate Ament current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "www.nate.com",
+            "home.mail.nate.com",
+            "nateonweb.nate.com",
+            "natex.org",
+            "news.nate.com"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Milwaukee Bucks",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Tennessee",
+          "season": "2025-26"
+        }
+      ],
+      "latency_s": 16.41,
+      "reported_name": "Nate Ament",
+      "reported_team": "Milwaukee Bucks",
+      "season": "2026-27",
+      "confidence": 0.7,
+      "completeness": 0.947,
+      "numbers_checked": 14,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Braden Smith",
+      "cost_usd": 0.0303,
+      "tools": [
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "web_search",
+          "query": "Braden Smith Purdue scouting report strengths weaknesses stats 2026-27 NBA draft",
+          "results": 5,
+          "sites": [
+            "www.in.gov",
+            "braden.com",
+            "nursingscales.com",
+            "www.bradenscale.com",
+            "www.clwk.ca"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Braden Smith Purdue current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "www.in.gov",
+            "braden.com",
+            "nursingscales.com",
+            "www.bradenscale.com",
+            "www.clwk.ca"
+          ]
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Indiana Pacers",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        }
+      ],
+      "latency_s": 22.65,
+      "reported_name": "Braden Smith",
+      "reported_team": "Indiana Pacers",
+      "season": "2026-27",
+      "confidence": 0.6,
+      "completeness": 0.947,
+      "numbers_checked": 10,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Xaivian Lee",
+      "cost_usd": 0.0333,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Xaivian Lee scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "www.aircanada.com",
+            "www.skyscanner.ca",
+            "www.aircanada.com",
+            "www.expedia.ca",
+            "www.expedia.ca"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Xaivian Lee current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "www.garmin.com",
+            "www.garmin.com",
+            "connect.garmin.com",
+            "www8.garmin.com",
+            "www.garmin.com"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Gonzaga",
+          "season": "2026-27"
+        }
+      ],
+      "latency_s": 18.11,
+      "reported_name": "Xaivian Lee",
+      "reported_team": "Gonzaga",
+      "season": "2026-27",
+      "confidence": 0.5,
+      "completeness": 0.895,
+      "numbers_checked": 18,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Tucker DeVries",
+      "cost_usd": 0.0306,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Tucker DeVries scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "www.google.ca",
+            "www.google.ca",
+            "www.google.com",
+            "www.google.com.ai",
+            "maps.google.ca"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Tucker DeVries current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "www.youtube.com",
+            "www.youtube.com",
+            "music.youtube.com",
+            "accounts.google.com",
+            "music.youtube.com"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "parse_failed",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Indiana",
+          "season": "2025-26"
+        }
+      ],
+      "latency_s": 16.95,
+      "reported_name": "Tucker DeVries",
+      "reported_team": "Indiana",
+      "season": "2025-26",
+      "confidence": 0.55,
+      "completeness": 0.895,
+      "numbers_checked": 14,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "unscored",
+      "error": null
+    },
+    {
+      "name": "Cooper Flagg",
+      "cost_usd": 0.0317,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Cooper Flagg scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "www.youtube.com",
+            "support.google.com",
+            "support.google.com",
+            "www.zhihu.com",
+            "www.zhihu.com"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Cooper Flagg current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "en.m.wikipedia.org",
+            "www.transfermarkt.com",
+            "judebellinghamofficial.com",
+            "www.instagram.com",
+            "www.youtube.com"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Dallas Mavericks",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Duke",
+          "season": "2024-25"
+        }
+      ],
+      "latency_s": 19.31,
+      "reported_name": "Cooper Flagg",
+      "reported_team": "Dallas Mavericks",
+      "season": "2026-27",
+      "confidence": 0.8,
+      "completeness": 0.947,
+      "numbers_checked": 14,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Dylan Harper",
+      "cost_usd": 0.0307,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Dylan Harper current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "en.wikipedia.org",
+            "www.bobdylan.com",
+            "www.youtube.com",
+            "en.wikipedia.org",
+            "www.youtube.com"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Dylan Harper scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "en.wikipedia.org",
+            "www.bobdylan.com",
+            "www.youtube.com",
+            "en.wikipedia.org",
+            "www.youtube.com"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "San Antonio Spurs",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Rutgers",
+          "season": "2024-25"
+        }
+      ],
+      "latency_s": 19.48,
+      "reported_name": "Dylan Harper",
+      "reported_team": "San Antonio Spurs",
+      "season": "2026-27",
+      "confidence": 0.75,
+      "completeness": 0.947,
+      "numbers_checked": 13,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "VJ Edgecombe",
+      "cost_usd": 0.0303,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "VJ Edgecombe current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "en.wikipedia.org",
+            "www.youtube.com",
+            "www.youtube.com",
+            "en.wikipedia.org",
+            "vjstv.com"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "VJ Edgecombe scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "en.wikipedia.org",
+            "www.youtube.com",
+            "www.youtube.com",
+            "en.wikipedia.org",
+            "vjstv.com"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Philadelphia 76ers",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        }
+      ],
+      "latency_s": 19.17,
+      "reported_name": "VJ Edgecombe",
+      "reported_team": "Philadelphia 76ers",
+      "season": "2026-27",
+      "confidence": 0.6,
+      "completeness": 0.947,
+      "numbers_checked": 12,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Kon Knueppel",
+      "cost_usd": 0.0658,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Kon Knueppel scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "bleach.fandom.com",
+            "en.wikipedia.org",
+            "www.youtube.com",
+            "www.youtube.com",
+            "en.wikipedia.org"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Kon Knueppel current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "bleach.fandom.com",
+            "en.wikipedia.org",
+            "www.youtube.com",
+            "www.youtube.com",
+            "en.wikipedia.org"
+          ]
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Charlotte Hornets",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Duke",
+          "season": "2024-25"
+        },
+        {
+          "tool": "web_search",
+          "query": "Kon Knueppel scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "bleach.fandom.com",
+            "en.wikipedia.org",
+            "www.youtube.com",
+            "www.youtube.com",
+            "en.wikipedia.org"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "web_search",
+          "query": "Kon Knueppel current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "www.basketball-reference.com",
+            "en.wikipedia.org",
+            "www.espn.com",
+            "www.nba.com",
+            "www.espn.com"
+          ]
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Charlotte Hornets",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Duke",
+          "season": "2024-25"
+        }
+      ],
+      "latency_s": 40.1,
+      "reported_name": "Kon Knueppel",
+      "reported_team": "Charlotte Hornets",
+      "season": "2026-27",
+      "confidence": 0.5,
+      "completeness": 0.947,
+      "numbers_checked": 17,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Kasparas Jakucionis",
+      "cost_usd": 0.0341,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Kasparas Jakucionis current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "mail.google.com",
+            "support.google.com",
+            "support.google.com",
+            "zhidao.baidu.com",
+            "zhidao.baidu.com"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "web_search",
+          "query": "Kasparas Jakucionis scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "www.captaincookscasino.eu",
+            "www.azquotes.com",
+            "www.azquotes.com",
+            "ja.hinative.com",
+            "ja.hinative.com"
+          ]
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Milwaukee Bucks",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Illinois",
+          "season": "2024-25"
+        }
+      ],
+      "latency_s": 19.89,
+      "reported_name": "Kasparas Jakucionis",
+      "reported_team": "Milwaukee Bucks",
+      "season": "2026-27",
+      "confidence": 0.7,
+      "completeness": 0.947,
+      "numbers_checked": 13,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Egor Demin",
+      "cost_usd": 0.0321,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Egor Demin current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "robloxcities.fandom.com",
+            "www.espn.com",
+            "www.hockeydb.com",
+            "www.hockeydb.com",
+            "register.cpso.on.ca"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Egor Demin scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "robloxcities.fandom.com",
+            "www.espn.com",
+            "www.hockeydb.com",
+            "www.hockeydb.com",
+            "register.cpso.on.ca"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Brooklyn Nets",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "BYU",
+          "season": "2024-25"
+        }
+      ],
+      "latency_s": 19.68,
+      "reported_name": "Egor Demin",
+      "reported_team": "Brooklyn Nets",
+      "season": "2026-27",
+      "confidence": 0.6,
+      "completeness": 0.947,
+      "numbers_checked": 16,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Kam Jones",
+      "cost_usd": 0.0676,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Kam Jones scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "bbs.mcmod.cn",
+            "bbs.mcmod.cn",
+            "minecraft.curseforge.com",
+            "bbs.mcmod.cn",
+            "bbs.mcmod.cn"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Kam Jones current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "www.ctvnews.ca",
+            "www.todocanada.ca",
+            "www.eventbrite.ca",
+            "earthquaketoday.org",
+            "www.eventbrite.ca"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Milwaukee Bucks",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "LIU",
+          "season": "2026-27"
+        },
+        {
+          "tool": "web_search",
+          "query": "Kam Jones current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "thanhnien.vn",
+            "thanhnien.vn",
+            "thanhnien.vn",
+            "thanhnien.vn",
+            "vnexpress.net"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Kam Jones scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "mastersoftrivia.com",
+            "www.brainpickle.app",
+            "wayground.com",
+            "sagateve.com",
+            "wordwall.net"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Milwaukee Bucks",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "LIU",
+          "season": "2026-27"
+        }
+      ],
+      "latency_s": 45.89,
+      "reported_name": "Kam Jones",
+      "reported_team": "Milwaukee Bucks",
+      "season": "2026-27",
+      "confidence": 0.3,
+      "completeness": 0.789,
+      "numbers_checked": 14,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Hunter Sallis",
+      "cost_usd": 0.0308,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Hunter Sallis current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "hunterboots.ca",
+            "hunter.io",
+            "www.hunter.com",
+            "www.hunter.com",
+            "hunterboots.com"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Hunter Sallis scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "hunterboots.ca",
+            "hunter.io",
+            "www.hunter.com",
+            "www.hunter.com",
+            "hunterboots.com"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "PHI",
+          "season": "2025-26"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "ok",
+          "team": "Wake Forest",
+          "season": "2024-25"
+        }
+      ],
+      "latency_s": 19.61,
+      "reported_name": "Hunter Sallis",
+      "reported_team": "Philadelphia 76ers",
+      "season": "2025-26",
+      "confidence": 0.6,
+      "completeness": 0.895,
+      "numbers_checked": 15,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "unscored",
+      "error": null
+    },
+    {
+      "name": "Jalen Williams",
+      "cost_usd": 0.049,
+      "tools": [
+        {
+          "tool": "web_search",
+          "query": "Jalen Williams current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "www.playnow.com",
+            "www.playnow.com",
+            "sk.playnow.com",
+            "mb.playnow.com",
+            "mb.playnow.com"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Jalen Williams scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "www.answers.microsoft.com",
+            "www.answers.microsoft.com",
+            "www.answers.microsoft.com",
+            "www.answers.microsoft.com",
+            "www.answers.microsoft.com"
+          ]
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "Oklahoma City Thunder",
+          "season": "2026-27"
+        },
+        {
+          "tool": "get_college_stats",
+          "status": "parse_failed",
+          "team": null,
+          "season": null
+        }
+      ],
+      "latency_s": 22.86,
+      "reported_name": "Jalen Williams",
+      "reported_team": "Oklahoma City Thunder",
+      "season": "2026-27",
+      "confidence": 0.6,
+      "completeness": 0.947,
+      "numbers_checked": 21,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    },
+    {
+      "name": "Victor Wembanyama",
+      "cost_usd": 0.0308,
+      "tools": [
+        {
+          "tool": "get_player_stats",
+          "status": "ok",
+          "team": "San Antonio Spurs",
+          "season": "2026-27"
+        },
+        {
+          "tool": "web_search",
+          "query": "Victor Wembanyama current team 2026-27 height weight position",
+          "results": 5,
+          "sites": [
+            "www.victorinsurance.com",
+            "ca.victorsport.com",
+            "www.victorinsurance.com",
+            "ca.victorsport.com",
+            "www.victorpest.com"
+          ]
+        },
+        {
+          "tool": "web_search",
+          "query": "Victor Wembanyama scouting report strengths weaknesses stats 2026-27",
+          "results": 5,
+          "sites": [
+            "www.victorinsurance.com",
+            "ca.victorsport.com",
+            "www.victorinsurance.com",
+            "ca.victorsport.com",
+            "www.victorpest.com"
+          ]
+        },
+        {
+          "tool": "get_euroleague_stats",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        },
+        {
+          "tool": "get_wingspan",
+          "status": "not_found",
+          "team": null,
+          "season": null
+        }
+      ],
+      "latency_s": 13.11,
+      "reported_name": "Victor Wembanyama",
+      "reported_team": "San Antonio Spurs",
+      "season": "2026-27",
+      "confidence": 0.7,
+      "completeness": 0.895,
+      "numbers_checked": 23,
+      "numbers_not_in_tools": [],
+      "wrong_player": false,
+      "team": "match",
+      "error": null
+    }
+  ]
+}

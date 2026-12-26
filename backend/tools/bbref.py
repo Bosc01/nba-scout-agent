@@ -345,12 +345,20 @@ def _extract_stats_from_table(
     return stats, team, _row_season(candidate)
 
 
+# With less play than this in a season, rate stats say nothing. One player had a
+# PER of 100.1 after one minute.
+MIN_MINUTES_FOR_ADVANCED = 100
+
+
 def _advanced_stats(soup: BeautifulSoup, table_id: str, season: str | None) -> dict | None:
-    """The advanced stats for one season. None when the page has none for it."""
+    """The advanced stats for one season. None when the page has none for it, or the
+    player has hardly played."""
     rows = [r for r in _find_season_rows(soup, [table_id]) if _row_season(r) == season]
     if not season or not rows:
         return None
     row = _whole_season(rows, season)
+    if (_to_float(_row_stat(row, "mp")) or 0) < MIN_MINUTES_FOR_ADVANCED:
+        return None
     usage = _to_float(_row_stat(row, "usg_pct"))
     stats = {
         "ts_pct": _to_float(_row_stat(row, "ts_pct")),
