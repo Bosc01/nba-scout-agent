@@ -19,6 +19,13 @@ from tools.bbref import _parse_wingspan_from_text
         ("an 87.5-inch wingspan", "7-3.5"),
         # Format 4: decimal feet after the word wingspan
         ("his wingspan is 7.25 feet", "7-3"),
+        # Sentences from real search results on 2026-12-26
+        ("Listed at 7 feet 4 inches with an 8-foot wingspan and a 9-foot-8-inch reach.", "8-0"),
+        ("Flagg's height 6'7.75\", wingspan 7'0\", athleticism", "7-0"),
+        ("standing 6\u20194 \u00be\u201d barefoot with a 6\u20197 \u00be\u201d wingspan", "6-7.75"),
+        ("Vertical: 35\" | Wingspan: 6\u20327\u00be\u2033 | PPG: 15", "6-7.75"),
+        ("6'5.75 in shoes, 7'2.25 wingspan, 8'9.5 standing reach", "7-2.25"),
+        ("a 7-foot-6 wingspan", "7-6"),
     ],
 )
 def test_accepted_formats(text, expected):
@@ -32,6 +39,8 @@ def test_accepted_formats(text, expected):
         "posted a 38 inch vertical leap",
         "a 15'2\" wingspan",  # feet out of range
         "a 150 inches wingspan",  # total inches out of range
+        "stood 6'11\" while another posted the longest wingspan",
+        "the biggest gap between barefoot height and wingspan at +9.5",
         "a 4'2\" wingspan",  # too short to be real
         "no measurements were taken",
     ],

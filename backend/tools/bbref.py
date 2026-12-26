@@ -11,7 +11,7 @@ import httpx
 from bs4 import BeautifulSoup, Comment
 
 from db import redis_cache
-from tools.search import search
+from tools.search import names_player, search
 from tools.urlguard import UnsafeURLError, is_allowed_url, safe_get
 
 _SR_DOMAINS = {"basketball-reference.com", "sports-reference.com"}
@@ -690,65 +690,74 @@ async def get_college_stats(player_name: str) -> dict:
 # Wingspan
 # ---------------------------------------------------------------------------
 
+_QUOTES = str.maketrans({"\u2019": "'", "\u2018": "'", "\u2032": "'", "\u201d": '"', "\u201c": '"', "\u2033": '"'})
+_FRACTIONS = {"\u00bc": ".25", "\u00bd": ".5", "\u00be": ".75"}
+_LENGTH = (
+    r"(?<![\d.])(?:(?P<ft>\d)\s*(?:'|-?\s*f(?:ee|oo)t\b|-(?=\d))[\s-]*(?P<inch>\d{1,2}(?:\.\d+)?)?"
+    r"|(?P<total>\d{2,3}(?:\.\d+)?)(?=\s*-?\s*inch)"
+    r"|(?P<decimal>\d\.\d+)(?=\s*-?\s*f(?:ee|oo)?t\b))"
+)
+_SPAN = r"wing[\s-]?span"
+# The length has to stand right next to the word, so that a height is never taken.
+_WINGSPAN = (
+    re.compile(_LENGTH + r"(?:\s*\"|\s*-?\s*inch(?:es)?|\s*-?\s*f(?:ee|oo)?t)?\s+" + _SPAN, re.IGNORECASE),
+    re.compile(_SPAN + r"(?:\s+(?:of|is|was|at|measured|measures))*[\s:]*" + _LENGTH, re.IGNORECASE),
+)
+
+
 def _parse_wingspan_from_text(text: str) -> str | None:
-    """Extract a wingspan string (e.g. '7-1') from arbitrary text."""
-
-    def _fmt(feet: int, inches: float) -> str | None:
-        if not (5 <= feet <= 9 and 0 <= inches < 12):
-            return None
-        return f"{feet}-{int(inches)}" if inches == int(inches) else f"{feet}-{inches:.1f}"
-
-    # "6'11" wingspan" / "6′11.5″" (with various quote chars)
-    m = re.search(
-        r"(\d+)\s*['''′]\s*(\d+(?:\.\d+)?)\s*[\"″]?\s*(?:wingspan|wing[\s\-]span)",
-        text, re.IGNORECASE,
-    )
-    if m:
-        return _fmt(int(m.group(1)), float(m.group(2)))
-
-    # "wingspan of 7 feet 3 inches" / "7 feet 3 inch wingspan"
-    m = re.search(
-        r"(\d+)\s*feet?\s+(\d+(?:\.\d+)?)\s*inch(?:es?)?\s*(?:wingspan|wing[\s\-]span)?",
-        text, re.IGNORECASE,
-    )
-    if m:
-        return _fmt(int(m.group(1)), float(m.group(2)))
-
-    # "87 inches wingspan" / "87.5-inch wingspan"
-    m = re.search(
-        r"(\d+(?:\.\d+)?)\s*[-\s]?inch(?:es?)?\s*(?:wingspan|wing[\s\-]span)",
-        text, re.IGNORECASE,
-    )
-    if m:
-        total = float(m.group(1))
-        if 60 <= total <= 110:
-            return _fmt(int(total // 12), total % 12)
-
-    # "wingspan 7.25 feet" / "7.5-foot wingspan"
-    m = re.search(
-        r"(?:wingspan[^.]{0,10}?)(\d+\.\d+)\s*(?:feet?|ft)\b",
-        text, re.IGNORECASE,
-    )
-    if m:
-        total_feet = float(m.group(1))
-        return _fmt(int(total_feet), (total_feet % 1) * 12)
-
+    """Read a wingspan such as '7-1' or '6-9.75' from a sentence."""
+    text = re.sub(r"\s*([\u00bc-\u00be])", lambda m: _FRACTIONS[m[1]], text.translate(_QUOTES))
+    for pattern in _WINGSPAN:
+        for m in pattern.finditer(text):
+            if m["ft"]:
+                inches = int(m["ft"]) * 12 + float(m["inch"] or 0)
+                if float(m["inch"] or 0) >= 12:
+                    continue
+            else:
+                inches = float(m["total"]) if m["total"] else float(m["decimal"]) * 12
+            if 60 <= inches <= 110:
+                return f"{int(inches // 12)}-{inches % 12:g}"
     return None
 
 
+def _wingspan_inches(wingspan: str) -> float:
+    feet, inches = wingspan.split("-")
+    return int(feet) * 12 + float(inches)
+
+
+def _agreed_wingspan(player_name: str, results: list[dict]) -> tuple[str, str] | None:
+    """Return the player's wingspan and its source, or None when the pages disagree.
+
+    A page about one player often gives the wingspan of another. So the player's
+    full name has to be in the same sentence or in the address of the page.
+    """
+    found: list[tuple[str, str, str]] = []
+    for item in results:
+        url = item.get("url") or ""
+        for sentence in re.split(r"(?<=[.!?])\s+|\s\u00b7\s|\.\.\.|\u2026", item.get("snippet") or ""):
+            wingspan = _parse_wingspan_from_text(sentence)
+            if wingspan and names_player(player_name, sentence, url):
+                found.append((wingspan, url, urlparse(url).hostname or ""))
+    if not found:
+        return None
+
+    def sites_near(wingspan: str) -> int:
+        size = _wingspan_inches(wingspan)
+        return len({site for w, _, site in found if abs(_wingspan_inches(w) - size) <= 1})
+
+    best = max(found, key=lambda f: sites_near(f[0]))
+    against = {site for w, _, site in found if abs(_wingspan_inches(w) - _wingspan_inches(best[0])) > 1}
+    return best[:2] if sites_near(best[0]) > len(against) else None
+
+
 async def get_wingspan(player_name: str, team: str = "") -> dict:
-    """Search web sources for a player's wingspan measurement."""
-    context = f"{player_name} {team}".strip() if team else player_name
-    for query in [
-        f"{context} wingspan inches NBA draft combine",
-        f"{context} wingspan measurement",
-    ]:
-        results = await search(query=query, max_results=6)
-        for item in results:
-            blob = f"{item.get('title', '')} {item.get('snippet', '')}"
-            ws = _parse_wingspan_from_text(blob)
-            if ws:
-                return {"status": "ok", "wingspan": ws, "source_url": item.get("url")}
+    """Search the web for a player's measured wingspan."""
+    for query in (f"{player_name} wingspan NBA draft combine", f"{player_name} height wingspan measurements"):
+        results = await search(query=query, max_results=10, about=player_name)
+        agreed = _agreed_wingspan(player_name, results)
+        if agreed:
+            return {"status": "ok", "wingspan": agreed[0], "source_url": agreed[1]}
     return {"status": "not_found", "wingspan": None, "source_url": None}
 
 

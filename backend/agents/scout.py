@@ -6,7 +6,6 @@ import hashlib
 import json
 import os
 import re
-import unicodedata
 from collections import deque
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -29,7 +28,7 @@ from tools.bbref import (
 )
 from tools.euroleague import get_euroleague_stats
 from tools.fiba import get_fiba_profile
-from tools.search import search
+from tools.search import names_player, search
 
 load_dotenv(override=True)
 
@@ -250,21 +249,6 @@ _ALLOWED_SOURCE_DOMAINS = [
 ]
 
 
-def _squash(text: str) -> str:
-    """Letters and digits only, without accents: "V.J. Dëmin" becomes "vjdemin"."""
-    plain = unicodedata.normalize("NFKD", unquote(text)).encode("ascii", "ignore").decode()
-    return re.sub(r"[^a-z0-9]", "", plain.lower())
-
-
-def names_player(player_name: str, *texts: Any) -> bool:
-    """True when one of the texts holds the player's full name.
-
-    A search for Jalen Williams also returns pages about Jalen Green and the name Jalen.
-    """
-    name = _squash(player_name)
-    return bool(name) and any(name in _squash(str(text or "")) for text in texts)
-
-
 class ScoutAgent:
     MODEL = "claude-sonnet-5-5"
     # Thinking between tool calls counts toward this limit too.
@@ -288,6 +272,8 @@ class ScoutAgent:
         self._tool_stat_confidences: list[float] = []
         self.source_fetches: list[dict[str, Any]] = []
         self._stats_pages: dict[str, dict[str, Any]] = {}
+        self._wingspan: str | None = None
+        self._subject = ""
 
     def _tools(self) -> list[dict[str, Any]]:
         return [
@@ -406,8 +392,8 @@ If the player name includes a team or school context (e.g.
 players with the same name. Search specifically for that
 player at that institution and include it in your search queries.
 
-CRITICAL: If web search snippets contain physical measurements
-(including wingspan), shooting percentages, strengths, weaknesses,
+CRITICAL: If web search snippets contain height, weight,
+shooting percentages, strengths, weaknesses,
 or draft projections — extract and use that information directly.
 Extract numbers like '39.7% on two-point field goals' or '22.7%
 from three' from article text. Do not return null fields when the
@@ -457,7 +443,7 @@ Use EXACTLY this schema and these field names (do not invent your own):
   "physical": {
     "height": string | null,    // e.g. "6-9" — copy from get_player_stats.height
     "weight": string | null,    // e.g. "205lb" — copy from get_player_stats.weight
-    "wingspan": string | null   // from get_wingspan tool or web_search snippets; else null
+    "wingspan": null            // always null: the server copies it from get_wingspan
   },
   "stats": {
     "pts": number | null,        // from get_player_stats.pts (per game)
@@ -781,7 +767,9 @@ Rules:
                 max_results = int(tool_input.get("max_results", 5))
                 self.tool_call_counts["web_search"] += 1
                 self.tool_calls.append({"tool": "web_search", "query": query, "max_results": max_results})
-                return _sanitize_search_results(await search(query=query, max_results=max_results))
+                return _sanitize_search_results(
+                    await search(query=query, max_results=max_results, about=self._subject)
+                )
 
             if tool_name == "get_player_stats":
                 player_name = str(tool_input.get("player_name", "")).strip()
@@ -806,7 +794,9 @@ Rules:
                 team = str(tool_input.get("team", "")).strip()
                 self.tool_call_counts["get_wingspan"] += 1
                 self.tool_calls.append({"tool": "get_wingspan", "player_name": player_name, "team": team})
-                return await get_wingspan(player_name=player_name, team=team)
+                result = await get_wingspan(player_name=player_name, team=team)
+                self._wingspan = result.get("wingspan")
+                return result
 
             if tool_name == "get_euroleague_stats":
                 player_name = str(tool_input.get("player_name", "")).strip()
@@ -910,6 +900,8 @@ Rules:
         self._tool_stat_confidences = []
         self.source_fetches = []
         self._stats_pages = {}
+        self._wingspan = None
+        self._subject = player_name
 
         subject = f"{player_name} ({team_context})" if team_context else player_name
         prompt = (
@@ -1043,6 +1035,9 @@ Rules:
             report["advanced"] = dict(advanced)
         elif has_hardly_played(report["stats"]):
             report["advanced"] = dict.fromkeys(report["advanced"])
+
+        # Only the tool checks whose wingspan it is.
+        report["physical"]["wingspan"] = self._wingspan
 
         # The model used to guess the age and was sometimes a year off.
         report["age"] = age_today(self.source_fetches, datetime.now(UTC))
