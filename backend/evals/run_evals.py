@@ -268,7 +268,7 @@ def _write_scoreboard(all_runs: list[dict]) -> None:
 async def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=8,
-                        help="players to run (each costs about $0.04 of API usage)")
+                        help="players to run (each costs about $0.03 of API usage)")
     parser.add_argument("--reports", type=Path,
                         help="also save each full report and the agent's steps to this file")
     args = parser.parse_args()
