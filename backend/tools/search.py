@@ -11,6 +11,8 @@ from bs4 import BeautifulSoup
 from ddgs import DDGS
 from ddgs.exceptions import DDGSException
 
+from tools.urlguard import is_allowed_url
+
 _HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -25,6 +27,41 @@ _HEADERS = {
 # answered nothing, or gave links that do not work. They stay as a quick second try,
 # because that can differ from server to server.
 _ENGINES = ("yahoo", "duckduckgo,startpage,brave")
+
+
+# The only sites that a report may use and list. The model never sees a result from
+# another site, so it cannot repeat a claim that the report does not show a source for.
+SOURCE_SITES = [
+    "basketball-reference.com",
+    "sports-reference.com",
+    "espn.com",
+    "nbadraft.net",
+    "tankathon.com",
+    "nbascoutinglive.com",
+    "realgm.com",
+    "hoopshype.com",
+    "draftexpress.com",
+    "247sports.com",
+    "rivals.com",
+    "on3.com",
+    "wikipedia.org",
+    "nba.com",
+    "euroleague.net",
+    "fiba.basketball",
+    "proballers.com",
+    "nbadraftroom.com",
+    "draftsite.com",
+    "thedraftreview.com",
+    "si.com",
+    "bleacherreport.com",
+    "theathletic.com",
+    "cbssports.com",
+    "usatoday.com",
+    "washingtonpost.com",
+    "latimes.com",
+    "nypost.com",
+    "hoopsmatic.com",
+]
 
 
 def squash(text: str) -> str:
@@ -77,7 +114,7 @@ async def _html_fallback_search(query: str, max_results: int) -> list[dict[str, 
 
 
 async def search(query: str, max_results: int = 8, about: str = "") -> list[dict[str, Any]]:
-    """Search the web. With `about`, keep only the results that name that player."""
+    """Search the web. With `about`, keep only trusted pages that name that player."""
     if not query or max_results <= 0:
         return []
 
@@ -85,7 +122,10 @@ async def search(query: str, max_results: int = 8, about: str = "") -> list[dict
         return [
             r for r in results
             if r["title"] and r["url"].startswith(("http://", "https://"))
-            and (not about or names_player(about, r["title"], r["url"], r["snippet"]))
+            and (not about or (
+                is_allowed_url(r["url"], SOURCE_SITES)
+                and names_player(about, r["title"], r["url"], r["snippet"])
+            ))
         ][:max_results]
 
     try:

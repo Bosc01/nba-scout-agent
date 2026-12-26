@@ -28,7 +28,7 @@ from tools.bbref import (
 )
 from tools.euroleague import get_euroleague_stats
 from tools.fiba import get_fiba_profile
-from tools.search import names_player, search
+from tools.search import SOURCE_SITES, names_player, search
 
 load_dotenv(override=True)
 
@@ -236,17 +236,6 @@ _PLAUSIBLE_ADVANCED_RANGES: dict[str, tuple[float, float]] = {
 
 _PLACEHOLDER_TEAM_VALUES = {"unknown", "n/a", "none", "null", "tbd", "--"}
 
-# Only sources from known basketball/sports outlets make it into a report.
-_ALLOWED_SOURCE_DOMAINS = [
-    "basketball-reference.com", "sports-reference.com", "espn.com",
-    "nbadraft.net", "tankathon.com", "nbascoutinglive.com",
-    "realgm.com", "hoopshype.com", "draftexpress.com",
-    "247sports.com", "rivals.com", "on3.com", "wikipedia.org",
-    "nba.com", "euroleague.net", "fiba.basketball", "proballers.com",
-    "nbadraftroom.com", "draftsite.com", "thedraftreview.com",
-    "si.com", "bleacherreport.com", "theathletic.com", "cbssports.com",
-    "usatoday.com", "washingtonpost.com", "latimes.com", "nypost.com",
-]
 
 
 class ScoutAgent:
@@ -605,7 +594,7 @@ Rules:
             return False
         return any(
             hostname == domain or hostname.endswith("." + domain)
-            for domain in _ALLOWED_SOURCE_DOMAINS
+            for domain in SOURCE_SITES
         )
 
     @staticmethod

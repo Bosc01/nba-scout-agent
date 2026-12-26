@@ -42,8 +42,9 @@ REAL = _hit("NBA Draft Scouting Report: France's Victor Wembanyama", "https://ww
 
 
 @pytest.mark.asyncio
-async def test_results_about_someone_else_are_dropped(monkeypatch, no_html_fallback):
-    monkeypatch.setattr(search_module, "DDGS", _Engines({"yahoo": [*JUNK, REAL]}))
+async def test_only_trusted_pages_about_the_player_are_kept(monkeypatch, no_html_fallback):
+    unknown = _hit("Victor Wembanyama skill grades", "https://www.simulnba.com/x", "Victor Wembanyama: 99th percentile")
+    monkeypatch.setattr(search_module, "DDGS", _Engines({"yahoo": [*JUNK, unknown, REAL]}))
     found = await search_module.search("Victor Wembanyama scouting report", about="Victor Wembanyama")
     assert [r["url"] for r in found] == [REAL["href"]]
 
