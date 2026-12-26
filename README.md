@@ -56,7 +56,21 @@ The two refused players count as not right. The first run showed three bugs:
 
 Three more runs on 25 December 2026 had 0 wrong players, and the right team for
 every player with a confirmed one: 17 of 17, 17 of 17, and 8 of 8 in a shorter
-run. In all, 108 player runs have named the wrong person 0 times.
+run.
+
+On 26 December 2026 the agent moved from Sonnet 4.6 to Sonnet 5.5. The same 19
+players, last run before the move and last run after it:
+
+| Model | Wrong player | Current team right | Refused | Mean completeness | Mean latency | Cost |
+|---|---|---|---|---|---|---|
+| Sonnet 4.6 (4d1cc53) | **0** | 17 of 17 | 0 | 0.906 | 30.5 s | $0.78 |
+| Sonnet 5.5 (8bae9e8) | **0** | 17 of 17 | 0 | 0.922 | 19.3 s | $0.62 |
+
+The four 19-player runs on Sonnet 4.6 took 27.9 s to 30.5 s on average, and the three
+on Sonnet 5.5 took 19.3 s to 19.7 s, with 17 of 17 teams right each time.
+Completeness went up because the age now comes from the birth date on the
+player's page. Before that the model guessed it, and was a year off for three
+players in that Sonnet 4.6 run. In all, 165 player runs have named the wrong person 0 times.
 
 Reading those reports line by line found two more bugs, both fixed:
 
@@ -132,7 +146,7 @@ history:
 
     cd backend && python -m evals.run_evals --limit 19
 
-Each player is one real agent run (about $0.04), so the
+Each player is one real agent run (about $0.03), so the
 GitHub Actions `Evals` workflow is manual-trigger only and needs the
 `ANTHROPIC_API_KEY` repository secret. The evals never touch the deployed
 service.
@@ -224,8 +238,8 @@ flagged because their hit rates are mostly noise.
 ## Tests
 
     cd backend && pip install -r requirements-dev.txt
-    python -m pytest tests/ -q     # 165 tests
+    python -m pytest tests/ -q     # 173 tests
     ruff check .
 
-CI runs ruff, the 165 tests, and the frontend build on every push and pull
+CI runs ruff, the 173 tests, and the frontend build on every push and pull
 request.

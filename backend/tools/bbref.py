@@ -53,6 +53,7 @@ def _empty_result() -> dict:
         "http_status": None,
         "error": None,
         "player_name": None,
+        "birth_date": None,
         "position": None,
         "height": None,
         "weight": None,
@@ -461,6 +462,12 @@ def _parse_meta_bio(soup: BeautifulSoup, *, team_label: str) -> tuple[
     return position, height, weight, team
 
 
+def _birth_date(soup: BeautifulSoup) -> str | None:
+    """The date on the player's page, such as "2006-12-21"."""
+    tag = soup.find(attrs={"data-birth": re.compile(r"^\d{4}-\d{2}-\d{2}$")})
+    return tag["data-birth"] if tag else None
+
+
 async def get_player_stats(player_name: str) -> dict:
     if not player_name.strip():
         return _failure("not_found", level="pro", error="empty player name")
@@ -516,12 +523,13 @@ async def get_player_stats(player_name: str) -> dict:
         if team is None and stats_team is not None:
             team = stats_team
 
-        return _build_result(
+        result = _build_result(
             name=name, position=position, height=height, weight=weight, team=team,
             season=season, stats=stats, source_url=player_url, level="pro",
             fetched_at=fetched_at,
             earlier_seasons=_earlier_seasons(soup, ["per_game_stats", "per_game"], season),
         )
+        return result | {"birth_date": _birth_date(soup)}
     except UnsafeURLError as exc:
         return _failure("parse_failed", level="pro", error=str(exc))
     except Exception as exc:

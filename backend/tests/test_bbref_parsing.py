@@ -130,3 +130,10 @@ def test_a_first_season_has_nothing_before_it():
     soup = _table(_season("2026-27", "WAS", 27, 17.1))
     assert _earlier_seasons(soup, ["per_game_stats"], "2026-27") == []
     assert _earlier_seasons(BeautifulSoup("", "html.parser"), ["per_game_stats"], None) == []
+
+
+def test_birth_date_from_the_real_nba_page(load_fixture):
+    page = BeautifulSoup(load_fixture("bbref_per_game_cooper_flagg.html"), "html.parser")
+    assert bbref._birth_date(page) == "2006-12-21"
+    college = BeautifulSoup(load_fixture("sr_cbb_jordan_pope.html"), "html.parser")
+    assert bbref._birth_date(college) is None

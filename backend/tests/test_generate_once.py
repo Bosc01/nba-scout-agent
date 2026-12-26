@@ -7,10 +7,11 @@ instead of producing a cacheable all-null report.
 """
 
 import json
+from datetime import UTC, datetime
 
 import pytest
 
-from agents.scout import EmptyReportError, ScoutAgent
+from agents.scout import EmptyReportError, ScoutAgent, age_today
 
 
 class _Block:
@@ -137,3 +138,45 @@ async def test_a_player_already_in_the_nba_gets_no_draft_projection(tool, projec
 
     agent._run_tool_inner = one_stats_page
     assert bool((await agent._generate_once("Test Player"))["draft_projection"]) is projected
+
+
+@pytest.mark.asyncio
+async def test_thinking_goes_back_to_the_model_unchanged():
+    thinking = _Block("thinking", thinking="", signature="abc")
+    hidden = _Block("redacted_thinking", data="xyz")
+    agent, create_calls, _ = _stubbed_agent(
+        [
+            _Response([thinking, hidden, _tool_use(0)]),
+            _Response([thinking, _text(json.dumps(_VALID_REPORT))]),
+        ]
+    )
+    report = await agent._generate_once("Test Player")
+
+    sent_back = create_calls[1]["messages"][1]["content"]
+    assert sent_back[0] == {"type": "thinking", "thinking": "", "signature": "abc"}
+    assert sent_back[1] == {"type": "redacted_thinking", "data": "xyz"}
+    assert sent_back[2]["type"] == "tool_use"
+    assert report["player_name"] == "Test Player"
+
+
+@pytest.mark.asyncio
+async def test_no_setting_that_this_model_rejects():
+    agent, create_calls, _ = _stubbed_agent([_Response([_text(json.dumps(_VALID_REPORT))])])
+    await agent._generate_once("Test Player")
+    assert not {"temperature", "top_p", "top_k"} & set(create_calls[0])
+    assert create_calls[0]["thinking"] == {"type": "between_tools"}
+
+
+@pytest.mark.parametrize(
+    ("born", "age"), [("2006-12-21", 20), ("2006-12-26", 20), ("2006-12-27", 19), (None, None)]
+)
+def test_age_comes_from_the_birth_date(born, age):
+    fetches = [{"tool": "web_search"}, {"tool": "get_player_stats", "birth_date": born}]
+    assert age_today(fetches, datetime(2026, 12, 26, tzinfo=UTC)) == age
+
+
+@pytest.mark.asyncio
+async def test_a_guessed_age_never_reaches_the_report():
+    guess = json.dumps(_VALID_REPORT | {"age": 33})
+    agent, _, _ = _stubbed_agent([_Response([_tool_use(0)]), _Response([_text(guess)])])
+    assert (await agent._generate_once("Test Player"))["age"] is None

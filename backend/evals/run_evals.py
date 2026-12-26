@@ -127,9 +127,9 @@ def _disable_caches() -> None:
     scout_mod.redis_cache.set_json = _write_nothing
 
 
-# USD per million tokens for claude-sonnet-4-6, from
-# https://platform.claude.com/docs/en/about-claude/pricing, read on 2026-12-24.
-PRICE_IN, PRICE_OUT = 3.0, 15.0
+# USD per million tokens for claude-sonnet-5-5, from
+# https://platform.claude.com/docs/en/about-claude/pricing, read on 2026-12-26.
+PRICE_IN, PRICE_OUT = 2.0, 10.0
 
 
 def _record_calls(agent: ScoutAgent, row: dict) -> None:
@@ -197,6 +197,10 @@ async def _run_one(entry: dict, saved: list[dict]) -> dict:
     return row
 
 
+# Runs before 2026-12-26 did not record their model. All of them used this one.
+FIRST_MODEL = "claude-sonnet-4-6"
+
+
 def _team_counts(summary: dict) -> str:
     if "team_past" not in summary:
         return f"{summary['team_match']} / {summary['team_mismatch']} / {summary['team_missing']} (old check)"
@@ -226,13 +230,13 @@ def _write_scoreboard(all_runs: list[dict]) -> None:
         "",
         "## Run history",
         "",
-        "| Date (UTC) | Players | Wrong player | Team right / past / wrong / missing | Refused | Errors | Mean latency | Mean completeness |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Date (UTC) | Model | Players | Wrong player | Team right / past / wrong / missing | Refused | Errors | Mean latency | Mean completeness |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for run in all_runs:
         s = run["summary"]
         lines.append(
-            f"| {run['date']} | {s['players']} | **{s['wrong_player']}** "
+            f"| {run['date']} | {run.get('model', FIRST_MODEL)} | {s['players']} | **{s['wrong_player']}** "
             f"| {_team_counts(s)} "
             f"| {s.get('refused', '--')} | {s['errors']} | {s['mean_latency_s']}s "
             f"| {s['mean_completeness']} |"
@@ -264,7 +268,7 @@ def _write_scoreboard(all_runs: list[dict]) -> None:
 async def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=8,
-                        help="players to run (each costs about $0.04 of API usage)")
+                        help="players to run (each costs about $0.03 of API usage)")
     parser.add_argument("--reports", type=Path,
                         help="also save each full report and the agent's steps to this file")
     args = parser.parse_args()
@@ -306,6 +310,7 @@ async def main() -> int:
     run_record = {
         "date": datetime.now(UTC).strftime("%Y-%m-%d %H:%M"),
         "code_commit": _commit(),
+        "model": ScoutAgent.MODEL,
         "roster_verified_as_of": roster.get("verified_as_of"),
         "summary": summary,
         "rows": rows,
