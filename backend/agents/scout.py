@@ -1195,6 +1195,9 @@ Rules:
         if len(_report_cache) > 50:
             _report_cache.clear()
         _report_cache[cache_key] = report
+        # The site's address holds the corrected name, so a reload after a typo asks for it.
+        if not team_context:
+            _report_cache[report["player_name"].lower()] = report
         # Persist to Redis (24h TTL) and Supabase so the report survives
         # restarts and deploys and saves future API calls.
         await redis_cache.set_json(redis_key, report, REDIS_TTL_SECONDS)
