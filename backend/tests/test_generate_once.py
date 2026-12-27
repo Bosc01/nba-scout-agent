@@ -11,7 +11,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from agents.scout import EmptyReportError, ScoutAgent, age_today, is_another_player
+import agents.scout as scout_mod
+from agents.scout import EmptyReportError, ScoutAgent, age_today, is_another_player, known_wingspan
 
 
 class _Block:
@@ -263,3 +264,57 @@ async def test_a_player_is_never_compared_to_himself():
     agent, _, _ = _stubbed_agent([_Response([_tool_use(0)]), _Response([_text(report)])])
     result = await agent._generate_once("Test Player")
     assert result["nba_comp"] == {"name": None, "reasoning": "No true comparison exists."}
+
+
+SAVED = {
+    "player_name": "Test Player",
+    "physical": {"wingspan": "7-0", "wingspan_source": "https://www.nba.com/x"},
+}
+
+
+def test_only_a_wingspan_with_a_source_is_kept():
+    assert known_wingspan("Test Player", SAVED)["wingspan"] == "7-0"
+    assert known_wingspan("Other Player", SAVED) is None
+    assert known_wingspan("Test Player", SAVED | {"physical": {"wingspan": "7-0"}}) is None
+    assert known_wingspan("Test Player", {"player_name": "Test Player", "physical": None}) is None
+    assert known_wingspan("Test Player", None) is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("saved_before", [True, False])
+async def test_a_known_wingspan_is_not_searched_for_again(monkeypatch, saved_before):
+    searches = []
+
+    async def no_answer(player_name, team=""):
+        searches.append(player_name)
+        return {"status": "not_found", "wingspan": None, "source_url": None}
+
+    async def saved_report(player_key):
+        return SAVED if saved_before else None  # no data_fetched_at, so it is too old to show
+
+    async def nothing(*args, **kwargs):
+        return None
+
+    monkeypatch.setattr(scout_mod, "get_wingspan", no_answer)
+    monkeypatch.setattr(scout_mod, "get_cached_report", saved_report)
+    monkeypatch.setattr(scout_mod, "set_cached_report", nothing)
+    monkeypatch.setattr(scout_mod.redis_cache, "get_json", nothing)
+    monkeypatch.setattr(scout_mod.redis_cache, "set_json", nothing)
+    monkeypatch.setattr(scout_mod, "check_freshness", lambda *a: ([], "2026-12-26T00:00:00+00:00"))
+    monkeypatch.setattr(scout_mod, "log_report", lambda *a, **k: None)
+    monkeypatch.setattr(scout_mod, "_report_cache", {})
+
+    call = _Block("tool_use", id="w", name="get_wingspan", input={"player_name": "Test Player"})
+    agent, create_calls, _ = _stubbed_agent([_Response([call]), _Response([_text(json.dumps(_VALID_REPORT))])])
+    del agent._run_tool_inner  # the real tool code
+    monkeypatch.setattr(agent, "_validate_report", lambda *a: [])
+    report = await agent.generate_report("Test Player")
+
+    if saved_before:
+        assert searches == []
+        assert report["physical"]["wingspan"] == "7-0"
+        assert report["physical"]["wingspan_source"] in report["sources"]
+        assert "7-0" in json.dumps(create_calls[1]["messages"])
+    else:
+        assert searches == ["Test Player"]
+        assert report["physical"]["wingspan"] is None
