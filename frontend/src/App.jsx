@@ -86,6 +86,16 @@ function exampleSlug(name) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 }
 
+// Each report has its own address, so the browser's Back button returns to the
+// start page and a reload or a copied link opens the same report.
+function setAddress(param, value, method = 'pushState') {
+  const query = param ? `?${param}=${encodeURIComponent(value)}` : ''
+  const next = window.location.pathname + query
+  if (next !== window.location.pathname + window.location.search) {
+    window.history[method](null, '', next)
+  }
+}
+
 const EXAMPLE_DATE = new Date(`${saved.date.slice(0, 10)}T12:00:00`).toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'long',
@@ -179,7 +189,9 @@ function ExampleList({ onOpen }) {
 
 // ─── ReportCard ─────────────────────────────────────────────────────────────
 
-function ReportCard({ report, onShare, copied, responseTime }) {
+// `narrow` is for Compare, where two reports share the width of one.
+function ReportCard({ report, onShare, copied, responseTime, narrow = false }) {
+  const twoColumns = narrow ? '' : 'sm:grid-cols-2'
   const stats = [
     { label: 'Points', value: formatStat(report?.stats?.pts) },
     { label: 'Rebounds', value: formatStat(report?.stats?.reb) },
@@ -257,7 +269,11 @@ function ReportCard({ report, onShare, copied, responseTime }) {
         )}
       </div>
 
-      <h1 className="mt-4 font-display text-6xl leading-[1.02] tracking-tight text-[#14181d] sm:text-7xl">
+      <h1
+        className={`mt-4 break-words font-display leading-[1.02] tracking-tight text-[#14181d] ${
+          narrow ? 'text-5xl' : 'text-5xl min-[380px]:text-6xl sm:text-7xl'
+        }`}
+      >
         {report.player_name ?? '--'}
       </h1>
       <p className="mt-2 font-sans text-sm font-medium text-[#1f6f6f]">
@@ -293,7 +309,7 @@ function ReportCard({ report, onShare, copied, responseTime }) {
         </p>
       ) : null}
 
-      <div className="animate-reveal mt-8 grid gap-x-12 sm:grid-cols-2" style={{ animationDelay: '200ms' }}>
+      <div className={`animate-reveal mt-8 grid gap-x-12 ${twoColumns}`} style={{ animationDelay: '200ms' }}>
         {stats.map((stat) => (
           <div
             key={stat.label}
@@ -307,7 +323,9 @@ function ReportCard({ report, onShare, copied, responseTime }) {
         ))}
       </div>
 
-      <div className="animate-reveal grid gap-x-12 sm:grid-cols-3" style={{ animationDelay: '200ms' }}>
+      <div
+        className={`animate-reveal grid gap-x-12 ${narrow ? '' : 'sm:grid-cols-3'}`}
+        style={{ animationDelay: '200ms' }}>
         {physical.map((item) => (
           <div
             key={item.label}
@@ -324,11 +342,13 @@ function ReportCard({ report, onShare, copied, responseTime }) {
           <div className="border-t-2 border-[#14181d] pt-3">
             <MicroLabel className="text-[#7a828c]">Advanced metrics</MicroLabel>
           </div>
-          <div className="grid gap-x-12 sm:grid-cols-2">
+          <div className={`grid gap-x-12 ${twoColumns}`}>
             {advancedRows.map((row) => (
               <div
                 key={row.key}
-                className="flex items-baseline justify-between border-t border-[#DBDDD6] py-3 first:border-t-0 sm:[&:nth-child(2)]:border-t-0"
+                className={`flex items-baseline justify-between border-t border-[#DBDDD6] py-3 first:border-t-0 ${
+                  narrow ? '' : 'sm:[&:nth-child(2)]:border-t-0'
+                }`}
                 title={row.tip}
               >
                 <MicroLabel className="cursor-help text-[#7a828c]">{row.label}</MicroLabel>
@@ -341,7 +361,9 @@ function ReportCard({ report, onShare, copied, responseTime }) {
         </section>
       )}
 
-      <div className="animate-reveal mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2" style={{ animationDelay: '400ms' }}>
+      <div
+        className={`animate-reveal mt-10 grid gap-x-12 gap-y-8 ${narrow ? '' : 'md:grid-cols-2'}`}
+        style={{ animationDelay: '400ms' }}>
         <section>
           <div className="border-t-2 border-[#14181d] pt-3">
             <MicroLabel className="text-[#15803D]">Strengths</MicroLabel>
@@ -427,9 +449,9 @@ function ReportCard({ report, onShare, copied, responseTime }) {
             ))}
           </p>
         )}
-        <p className="mt-2">
-          Generated in {responseTime ?? report.response_time_seconds ?? '--'}s
-        </p>
+        {(responseTime ?? report.response_time_seconds) != null && (
+          <p className="mt-2">Generated in {responseTime ?? report.response_time_seconds}s</p>
+        )}
       </footer>
     </article>
   )
@@ -508,6 +530,7 @@ export default function App() {
   const [copied, setCopied] = useState(false)
   const didAutoRunDeepLink = useRef(false)
   const runRef = useRef(null)
+  const liveReports = useRef(new Map()) // by name, so Back and Forward cost nothing
 
   // Compare mode state
   const [p1Name, setP1Name] = useState('')
@@ -623,7 +646,12 @@ export default function App() {
     return null
   }
 
-  async function generateReport(nextPlayerName, nextTeamOrSchool) {
+  function showLiveReport(result) {
+    setPlayerName(result.player_name)
+    setReport(result)
+  }
+
+  async function generateReport(nextPlayerName, nextTeamOrSchool, { push = true } = {}) {
     const trimmedPlayer = String(nextPlayerName ?? '').trim()
     const trimmedTeam = String(nextTeamOrSchool ?? '').trim()
     if (!trimmedPlayer) return
@@ -633,6 +661,8 @@ export default function App() {
     const runState = { cancelled: false }
     runRef.current = runState
 
+    if (push) setAddress('player', trimmedPlayer)
+    setMode('scout')
     setLoading(true)
     setOpenedExample(null)
     setError(null)
@@ -655,7 +685,9 @@ export default function App() {
       if (runState.cancelled) return
       if (!result) throw new Error('No report returned from server')
       setSteps((prev) => prev.map((s) => ({ ...s, status: 'done' })))
-      setReport(result)
+      showLiveReport(result)
+      liveReports.current.set(result.player_name, result)
+      setAddress('player', result.player_name, 'replaceState')
       refreshRecent()
     } catch (err) {
       if (!runState.cancelled) {
@@ -668,7 +700,8 @@ export default function App() {
   }
 
   // Play back a saved run: the same steps in the same order, only faster.
-  function openExample(example) {
+  function openExample(example, { push = true, playBack = true } = {}) {
+    if (push) setAddress('example', exampleSlug(example.name))
     if (runRef.current) runRef.current.cancelled = true
     const runState = { cancelled: false }
     runRef.current = runState
@@ -685,7 +718,7 @@ export default function App() {
       setLoading(false)
       setReport(example.report)
     }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!playBack || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       finish()
       return
     }
@@ -703,6 +736,39 @@ export default function App() {
       }, i * gap)
     })
     setTimeout(finish, example.steps.length * gap)
+  }
+
+  function showStart() {
+    if (runRef.current) runRef.current.cancelled = true
+    setMode('scout')
+    setLoading(false)
+    setError(null)
+    setReport(null)
+    setOpenedExample(null)
+    setPlayerName('')
+    setTeamOrSchool('')
+  }
+
+  /** Show what the address says, on the first load and after Back or Forward. */
+  function openAddress({ playBack }) {
+    const params = new URLSearchParams(window.location.search)
+    const example = saved.examples.find((e) => exampleSlug(e.name) === params.get('example'))
+    const player = params.get('player')?.trim()
+    if (example) {
+      openExample(example, { push: false, playBack })
+    } else if (player) {
+      const known = liveReports.current.get(player)
+      if (known) {
+        showStart()
+        showLiveReport(known)
+      } else {
+        setPlayerName(player)
+        setTeamOrSchool('')
+        void generateReport(player, '', { push: false })
+      }
+    } else {
+      showStart()
+    }
   }
 
   async function handleSubmit(event) {
@@ -753,19 +819,17 @@ export default function App() {
     didAutoRunDeepLink.current = true
     if (typeof window !== 'undefined') window.__nbaScoutDeepLinkAutoRun = true
 
-    const params = new URLSearchParams(window.location.search)
-    const example = saved.examples.find((e) => exampleSlug(e.name) === params.get('example'))
-    if (example) {
-      queueMicrotask(() => openExample(example))
-      return
-    }
-    const sharedPlayer = params.get('player')
-    if (!sharedPlayer || !sharedPlayer.trim()) return
+    if (window.location.search) queueMicrotask(() => openAddress({ playBack: true }))
+    // Only on the first load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
-    const decodedPlayer = sharedPlayer.trim()
-    setPlayerName(decodedPlayer)
-    setTeamOrSchool('')
-    void generateReport(decodedPlayer, '')
+  useEffect(() => {
+    const onHistory = () => openAddress({ playBack: false })
+    window.addEventListener('popstate', onHistory)
+    return () => window.removeEventListener('popstate', onHistory)
+    // openAddress only uses refs and state setters, so the first one stays right.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
@@ -779,7 +843,17 @@ export default function App() {
       <header className="border-b-2 border-[#14181d]">
         <div className="mx-auto flex w-full max-w-[760px] items-baseline justify-between px-5 py-4">
           <div className="flex items-baseline gap-2.5">
-            <span className="text-xl font-bold tracking-tight">NBAScout</span>
+            <button
+              type="button"
+              onClick={() => {
+                setAddress()
+                showStart()
+              }}
+              aria-label="NBAScout, start page"
+              className="text-xl font-bold tracking-tight transition-colors hover:text-[#1f6f6f]"
+            >
+              NBAScout
+            </button>
             <MicroLabel className="text-[#1f6f6f]">AI Scouting</MicroLabel>
           </div>
           <MicroLabel className="hidden text-[#7a828c] sm:block">
@@ -824,6 +898,7 @@ export default function App() {
                 value={playerName}
                 onChange={(e) => setPlayerName(e.target.value)}
                 placeholder="Player name"
+                aria-label="Player name"
                 className="w-full border-b border-[#DBDDD6] bg-transparent pb-3 font-display text-4xl text-[#14181d] outline-none transition-colors placeholder:text-[#c3c6bd] focus:border-[#14181d] sm:text-5xl"
                 required
               />
@@ -833,6 +908,7 @@ export default function App() {
                   value={teamOrSchool}
                   onChange={(e) => setTeamOrSchool(e.target.value)}
                   placeholder="Team or school (optional)"
+                aria-label="Team or school (optional)"
                   className="w-full border-b border-[#DBDDD6] bg-transparent pb-2 font-sans text-sm text-[#14181d] outline-none transition-colors placeholder:text-[#a9ada3] focus:border-[#14181d] sm:max-w-[300px]"
                 />
                 <button
@@ -845,7 +921,14 @@ export default function App() {
               </div>
             </form>
 
-            {!report && !loading && <ExampleList onOpen={openExample} />}
+            {error && (
+              <section role="alert" className="animate-reveal mt-8 border-t-2 border-[#B91C1C] pt-3">
+                <MicroLabel className="text-[#B91C1C]">Error</MicroLabel>
+                <p className="mt-1 font-sans text-sm text-[#B91C1C]">{error}</p>
+              </section>
+            )}
+
+            {!report && !loading && <ExampleList onOpen={(example) => openExample(example)} />}
 
             {!report && !loading && recentSearches.length > 0 && (
               <div className="mt-10">
@@ -879,13 +962,6 @@ export default function App() {
             <div className="mt-10">
               {loading && <ProgressSteps steps={steps} elapsed={elapsed} playerName={playerName} />}
 
-              {error && (
-                <section className="animate-reveal mb-10 border-t-2 border-[#B91C1C] pt-3">
-                  <MicroLabel className="text-[#B91C1C]">Error</MicroLabel>
-                  <p className="mt-1 font-sans text-sm text-[#B91C1C]">{error}</p>
-                </section>
-              )}
-
               {report && !loading && openedExample && (
                 <p className="mb-8 max-w-[58ch] border-l-2 border-[#2d8b8b] pl-4 font-sans text-sm leading-relaxed text-[#3a4148]">
                   This is a saved report from {EXAMPLE_DATE}, so the stats may be out of date. The agent
@@ -913,9 +989,8 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => {
-                    setReport(null)
-                    setOpenedExample(null)
-                    setPlayerName('')
+                    setAddress()
+                    showStart()
                     window.scrollTo(0, 0)
                   }}
                   className="mt-10 h-11 rounded-[3px] border border-[#14181d] px-6 font-sans text-sm font-semibold text-[#14181d] transition-colors hover:border-[#1f6f6f] hover:text-[#1f6f6f]"
@@ -956,6 +1031,7 @@ export default function App() {
                   value={p1Name}
                   onChange={(e) => setP1Name(e.target.value)}
                   placeholder="Player one"
+                aria-label="Player one"
                   className="w-full border-b border-[#DBDDD6] bg-transparent pb-3 font-display text-3xl text-[#14181d] outline-none transition-colors placeholder:text-[#c3c6bd] focus:border-[#14181d]"
                   required
                 />
@@ -964,6 +1040,7 @@ export default function App() {
                   value={p2Name}
                   onChange={(e) => setP2Name(e.target.value)}
                   placeholder="Player two"
+                aria-label="Player two"
                   className="w-full border-b border-[#DBDDD6] bg-transparent pb-3 font-display text-3xl text-[#14181d] outline-none transition-colors placeholder:text-[#c3c6bd] focus:border-[#14181d]"
                   required
                 />
@@ -1003,8 +1080,8 @@ export default function App() {
                 <>
                   <HeadToHeadTable r1={comparison.player_one} r2={comparison.player_two} />
                   <div className="grid gap-14 lg:grid-cols-2">
-                    <ReportCard report={comparison.player_one} />
-                    <ReportCard report={comparison.player_two} />
+                    <ReportCard report={comparison.player_one} narrow />
+                    <ReportCard report={comparison.player_two} narrow />
                   </div>
                 </>
               )}
