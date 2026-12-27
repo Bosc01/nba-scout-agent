@@ -318,3 +318,25 @@ async def test_a_known_wingspan_is_not_searched_for_again(monkeypatch, saved_bef
     else:
         assert searches == ["Test Player"]
         assert report["physical"]["wingspan"] is None
+
+
+@pytest.mark.asyncio
+async def test_a_misspelled_name_is_not_paid_for_twice(monkeypatch):
+    async def nothing(*args, **kwargs):
+        return None
+
+    monkeypatch.setattr(scout_mod, "get_cached_report", nothing)
+    monkeypatch.setattr(scout_mod, "set_cached_report", nothing)
+    monkeypatch.setattr(scout_mod.redis_cache, "get_json", nothing)
+    monkeypatch.setattr(scout_mod.redis_cache, "set_json", nothing)
+    monkeypatch.setattr(scout_mod, "check_freshness", lambda *a: ([], datetime.now(UTC).isoformat()))
+    monkeypatch.setattr(scout_mod, "log_report", lambda *a, **k: None)
+    monkeypatch.setattr(scout_mod, "_report_cache", {})
+
+    agent, create_calls, _ = _stubbed_agent([_Response([_text(json.dumps(_VALID_REPORT))])])
+    monkeypatch.setattr(agent, "_validate_report", lambda *a: [])
+    await agent.generate_report("tst player")
+    again = await agent.generate_report("Test Player")
+
+    assert again["cached"] is True
+    assert len(create_calls) == 1

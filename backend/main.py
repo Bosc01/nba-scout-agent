@@ -30,19 +30,27 @@ from keep_awake import keep_awake
 # URL/injection characters while still allowing accented international names.
 PLAYER_NAME_MAX = 80
 PlayerName = constr(strip_whitespace=True, min_length=1, max_length=PLAYER_NAME_MAX)
+TEAM_FIELD = "team or school"
 _FORBIDDEN_NAME_CHARS = re.compile(r"[<>{}\[\]\\|^~`$%&#@!?;:/=+*\"()\x00-\x1f]")
 
 
-def _clean_player_name(raw: str, field: str = "player_name") -> str:
+def _clean_player_name(raw: str, field: str = "player name") -> str:
+    """The trimmed name, or a 400 that the site shows to the visitor as it is."""
     name = (raw or "").strip()
     if not name:
-        raise HTTPException(status_code=400, detail=f"{field} required")
+        raise HTTPException(status_code=400, detail=f"Type a {field}.")
     if len(name) > PLAYER_NAME_MAX:
         raise HTTPException(
-            status_code=400, detail=f"{field} too long (max {PLAYER_NAME_MAX} characters)"
+            status_code=400, detail=f"That {field} is too long. Use at most {PLAYER_NAME_MAX} characters."
         )
-    if _FORBIDDEN_NAME_CHARS.search(name):
-        raise HTTPException(status_code=400, detail=f"{field} contains unsupported characters")
+    # Schools such as Texas A&M have an ampersand. Players do not.
+    checked = name.replace("&", "") if field == TEAM_FIELD else name
+    if _FORBIDDEN_NAME_CHARS.search(checked):
+        raise HTTPException(
+            status_code=400,
+            detail=f"That {field} has symbols that we cannot search for. "
+            "Use letters, periods, hyphens, and apostrophes.",
+        )
     return name
 
 logger = logging.getLogger(__name__)
@@ -305,7 +313,7 @@ async def _run_scout_job(
 @app.post("/scout")
 async def scout(req: ScoutRequest, request: Request):
     player_name = _clean_player_name(req.player_name)
-    team_context = _clean_player_name(req.team_context, "team_context") if req.team_context else None
+    team_context = _clean_player_name(req.team_context, TEAM_FIELD) if req.team_context else None
     client_ip = _client_ip(request)
     if await _is_rate_limited(client_ip):
         raise HTTPException(
@@ -334,7 +342,7 @@ async def scout(req: ScoutRequest, request: Request):
 async def _scout_stream_response(player_name: str, request: Request, team_context: str | None = None):
     """Stream agent progress as Server-Sent Events, ending with the full report."""
     player_name = _clean_player_name(player_name)
-    team_context = _clean_player_name(team_context, "team_context") if team_context else None
+    team_context = _clean_player_name(team_context, TEAM_FIELD) if team_context else None
     client_ip = _client_ip(request)
     if await _is_rate_limited(client_ip):
         raise HTTPException(
@@ -416,8 +424,8 @@ async def scout_status(job_id: str):
 
 @app.post("/compare")
 async def compare(req: CompareRequest, request: Request):
-    player_one = _clean_player_name(req.player_one, "player_one")
-    player_two = _clean_player_name(req.player_two, "player_two")
+    player_one = _clean_player_name(req.player_one, "first player name")
+    player_two = _clean_player_name(req.player_two, "second player name")
     client_ip = _client_ip(request)
     # Same limiter as /scout: this endpoint runs TWO full agents per call and
     # was previously an unbounded Claude and scrape amplifier.
