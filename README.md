@@ -1,10 +1,19 @@
 # NBA Scout Agent
 
+[![CI](https://github.com/Bosc01/nba-scout-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Bosc01/nba-scout-agent/actions/workflows/ci.yml)
+
 Scouting reports for college and international basketball prospects. Type a
 player's name and an agent built on Claude researches them across six sources
 and writes a report with stats, strengths and weaknesses, an NBA comparison,
 a confidence score, and a list of the pages it used. It is live at
 [nbascout.app](https://nbascout.app).
+
+In 285 test runs, it wrote about the wrong player 0 times
+([how that is measured](#how-i-know-it-works)).
+
+![A saved report on Cameron Boozer: stats, measurements, strengths, and weaknesses](docs/example-report.png)
+
+*A report saved on December 26, 2026. The site has six of them that open without a wait.*
 
 ## Why
 
