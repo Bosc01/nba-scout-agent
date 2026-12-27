@@ -6,9 +6,7 @@ in-memory fallback in main.py. Synchronous supabase-py calls run in worker
 threads so they never stall the event loop.
 """
 
-import asyncio
-
-from db.cache import get_client
+from db.cache import call
 
 
 def _record_search_sync(
@@ -37,15 +35,10 @@ async def record_search(
     confidence: float | None,
     response_time: float | None,
 ) -> None:
-    client = get_client()
-    if not client:
-        return
-    try:
-        await asyncio.to_thread(
-            _record_search_sync, client, player_name, position, team, confidence, response_time
-        )
-    except Exception:
-        pass
+    # A second try could add the same search twice.
+    await call(
+        _record_search_sync, player_name, position, team, confidence, response_time, retry=False
+    )
 
 
 def _get_recent_sync(client, limit: int) -> list[dict]:
@@ -79,10 +72,4 @@ def _get_recent_sync(client, limit: int) -> list[dict]:
 
 async def get_recent_searches(limit: int = 10) -> list[dict] | None:
     """Latest search per player, newest first. None means Supabase unavailable."""
-    client = get_client()
-    if not client:
-        return None
-    try:
-        return await asyncio.to_thread(_get_recent_sync, client, limit)
-    except Exception:
-        return None
+    return await call(_get_recent_sync, limit)

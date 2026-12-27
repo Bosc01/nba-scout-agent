@@ -12,17 +12,19 @@ the event loop and freeze in-flight SSE streams.
 import asyncio
 import logging
 import os
+import threading
 
 # Guard the import so a missing/broken `supabase` package can never crash the
 # whole backend at import time — the cache simply disables itself.
 try:
-    from supabase import create_client
+    from supabase import ClientOptions, create_client
 except ImportError:  # pragma: no cover - package optional at runtime
     create_client = None
 
 logger = logging.getLogger(__name__)
 
 _client = None
+_turn = threading.Lock()
 
 
 def get_client():
@@ -34,11 +36,41 @@ def get_client():
         key = os.getenv("SUPABASE_ANON_KEY")
         if url and key:
             try:
-                _client = create_client(url, key)
+                # Calls wait for each other, so a stuck one must give up soon.
+                options = ClientOptions(postgrest_client_timeout=8)
+                _client = create_client(url, key, options)
             except Exception as e:
                 # The cache is optional, so a broken client must not fail a report.
                 logger.warning("Supabase client could not start: %s", e)
     return _client
+
+
+async def call(query, *args, retry: bool = True):
+    """Run ``query(client, *args)`` in a worker thread. None when it cannot be done.
+
+    One call at a time: Compare reads two reports at once, and two threads on one
+    HTTP/2 connection can break each other's requests. A failure is logged, and
+    tried once more on a new connection unless ``retry`` is off.
+    """
+
+    def take_turns():
+        global _client
+        with _turn:
+            for attempts_left in (1, 0) if retry else (0,):
+                client = get_client()
+                if not client:
+                    return None
+                try:
+                    return query(client, *args)
+                except Exception as e:
+                    _client = None
+                    logger.warning(
+                        "Supabase %s failed (%s: %s), retries left: %d",
+                        query.__name__, type(e).__name__, e, attempts_left,
+                    )
+        return None
+
+    return await asyncio.to_thread(take_turns)
 
 
 def _get_cached_report_sync(client, player_key: str) -> dict | None:
@@ -47,25 +79,24 @@ def _get_cached_report_sync(client, player_key: str) -> dict | None:
         client.table("report_cache")
         .select("report, hit_count")
         .eq("player_key", player_key)
-        .single()
+        .limit(1)  # not single(), which raises when the player is new
         .execute()
     )
-    if result.data:
-        client.table("report_cache").update(
-            {"hit_count": (result.data.get("hit_count") or 1) + 1}
-        ).eq("player_key", player_key).execute()
-        return result.data["report"]
-    return None
+    if not result.data:
+        return None
+    row = result.data[0]
+    try:
+        client.table("report_cache").update({"hit_count": (row.get("hit_count") or 1) + 1}).eq(
+            "player_key", player_key
+        ).execute()
+    except Exception as e:
+        # The count is only a statistic. The report is what the visitor waits for.
+        logger.warning("could not count a cache hit: %s", e)
+    return row["report"]
 
 
 async def get_cached_report(player_key: str) -> dict | None:
-    client = get_client()
-    if not client:
-        return None
-    try:
-        return await asyncio.to_thread(_get_cached_report_sync, client, player_key)
-    except Exception:
-        return None
+    return await call(_get_cached_report_sync, player_key)
 
 
 def _set_cached_report_sync(client, player_key: str, report: dict) -> None:
@@ -82,13 +113,7 @@ def _set_cached_report_sync(client, player_key: str, report: dict) -> None:
 
 
 async def set_cached_report(player_key: str, report: dict) -> None:
-    client = get_client()
-    if not client:
-        return
-    try:
-        await asyncio.to_thread(_set_cached_report_sync, client, player_key, report)
-    except Exception:
-        pass
+    await call(_set_cached_report_sync, player_key, report)
 
 
 def _get_cache_stats_sync(client) -> dict:
@@ -109,11 +134,5 @@ def _get_cache_stats_sync(client) -> dict:
 async def get_cache_stats() -> dict:
     """Aggregate usage metric: how many reports are cached and how many
     total API calls the cache has saved (hits beyond each report's first)."""
-    empty = {"cached_players": 0, "total_hits": 0, "api_calls_saved": 0}
-    client = get_client()
-    if not client:
-        return empty
-    try:
-        return await asyncio.to_thread(_get_cache_stats_sync, client)
-    except Exception:
-        return empty
+    stats = await call(_get_cache_stats_sync)
+    return stats or {"cached_players": 0, "total_hits": 0, "api_calls_saved": 0}
